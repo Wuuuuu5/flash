@@ -1,5 +1,5 @@
 // Keeps the app itself available offline. Your cards are cached separately by Firebase.
-const CACHE = 'cards-v8';
+const CACHE = 'cards-v9';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

@@ -51,8 +51,8 @@ input[type=text],input[type=number],input[type=search],textarea,select{font:400 
 textarea{resize:vertical} ::placeholder{color:var(--soft)}
 label.f{display:grid;gap:6px;font-weight:500;font-size:.95rem}
 label.check{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer} label.check input{width:20px;height:20px;accent-color:var(--lime)}
-.seg{display:inline-flex;border-radius:8px;background:var(--desk);padding:4px;gap:2px}
-.seg button{background:none;min-height:44px;padding:6px 13px;color:var(--soft);border-radius:6px} .seg button[aria-pressed=true]{background:var(--raise);color:var(--ink);font-weight:700}
+.seg{display:inline-flex;flex-wrap:wrap;justify-content:center;max-width:100%;border-radius:8px;background:var(--desk);padding:4px;gap:2px}
+.seg button{background:none;min-height:44px;padding:6px 11px;color:var(--soft);border-radius:6px} .seg button[aria-pressed=true]{background:var(--raise);color:var(--ink);font-weight:700}
 code{font-family:var(--mono);font-weight:500;font-size:.88em;color:var(--lime);overflow-wrap:anywhere}
 code.block{display:block;white-space:pre-wrap}
 .notice{border:2px solid var(--pink);color:var(--pink);background:var(--card);border-radius:8px;padding:12px 14px}
@@ -74,7 +74,7 @@ code.block{display:block;white-space:pre-wrap}
 .today .big{font-size:2rem;font-weight:700;line-height:1.15}
 .today.tabbed{border-top:6px solid var(--tab)}
 .cols .hero{gap:12px;justify-items:center;text-align:center;padding-top:24px} .hero .dex{width:128px;height:104px}
-.hero h1{font-family:var(--px);font-size:3.3rem;line-height:1;letter-spacing:0;color:var(--lime);text-shadow:0 0 22px rgba(200,255,77,.5)} .hero .big{font-size:1.15rem;font-weight:500}
+.hero h1{font-family:var(--px);font-size:min(3.3rem,14.4vw);line-height:1;letter-spacing:0;color:var(--lime);text-shadow:0 0 22px rgba(200,255,77,.5)} .hero .big{font-size:1.15rem;font-weight:500}
 .hero .main{width:100%;margin-top:6px} .hero .goal{width:100%;display:grid;gap:8px;margin-top:6px} .hero .goal b{white-space:nowrap} .hero .goal div:first-child{display:flex;gap:12px;text-align:left;justify-content:space-between;font-size:.95rem}
 .decks{display:grid;gap:10px;list-style:none;margin:0;padding:0;grid-template-columns:minmax(0,1fr)}
 .decks li{min-width:0;position:relative}
@@ -149,6 +149,9 @@ body.studying #app{height:100vh;height:var(--vh,100dvh);max-width:720px;padding-
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .sw{display:flex;gap:10px;flex-wrap:wrap} .sw input{appearance:none;-webkit-appearance:none;width:44px;height:44px;margin:0;border-radius:8px;background:var(--c);cursor:pointer} .sw input:checked{box-shadow:0 0 0 3px var(--desk),0 0 0 6px var(--ink)}
 .ghost{background:var(--card);border-radius:12px;animation:pulse 1.2s infinite alternate} @keyframes pulse{to{opacity:.45}}
+/* fill the blank */
+.gap{padding:0 .22em;-webkit-box-decoration-break:clone;box-decoration-break:clone;border-bottom:3px solid var(--gold);background:rgba(255,194,77,.14);color:var(--gold);font-weight:700} mark,mark *{background:var(--lime);color:var(--dark)} mark{padding:0 .22em;border-radius:3px;font-weight:700}
+.gapped .face.f .hd{color:var(--ink);font-weight:700;font-size:1.15rem;max-height:45%} .gapped .face.f .tx{font-weight:400} .face .which{display:block;color:var(--tab);font-weight:500;font-size:1rem;margin-bottom:4px} body.kb .which{display:none} #typed button{flex:none} #typed .bare{padding-inline:8px;color:var(--gold);font-weight:700}
 /* games and reactions */
 .above{position:absolute;bottom:100%;left:6px;right:18px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none} .combo{font-weight:700;font-size:1.2rem;color:var(--pink);padding-bottom:10px} .combo.hot{color:var(--lime);font-size:1.6rem;text-shadow:0 0 18px rgba(200,255,77,.5)} .pop{animation:pop .3s ease-out} @keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}}
 .clock{font-weight:700;font-size:1.4rem;min-width:64px;text-align:right;color:var(--lime)}
@@ -222,15 +225,15 @@ const I = { back: svg('<path d="M15 5l-7 7 7 7"/>'), close: svg('<path d="M6 6l1
 
 // Card text: `backticks` mark code; without any, things that look like code are styled automatically.
 const CODEISH = /https?:\/\/\S+|(?:[A-Za-z_]\w*\.)*[A-Za-z_]\w*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)|[A-Za-z]\w*_\w+|[A-Za-z]\w{2,}(?:\.[A-Za-z_]\w{2,})+/g;
+const prose = t => { const k = t.indexOf('('); return !t.startsWith('http') && k > 0 && !/[._]/.test(t.slice(0, k)) && !/^\(\)$|["',=]/.test(t.slice(k)); }; // looks like a call, but is ordinary words
 function text(s) {
   s = String(s ?? '');
   if (s.includes('`')) return s.split(/(```[\s\S]+?```|`[^`]+`)/).map(p =>
     /^```[\s\S]+```$/.test(p) ? `<code class="block">${esc(p.slice(3, -3).replace(/^\w*\n/, '').trimEnd())}</code>` : /^`[^`]+`$/.test(p) ? `<code>${esc(p.slice(1, -1))}</code>` : esc(p)).join('');
   let out = '', at = 0;
   for (const m of s.matchAll(CODEISH)) {
-    const t = m[0], k = t.indexOf('(');
-    const plain = !t.startsWith('http') && k > 0 && !/[._]/.test(t.slice(0, k)) && !/^\(\)$|["',=]/.test(t.slice(k));
-    out += esc(s.slice(at, m.index)) + (plain ? esc(t) : `<code>${esc(t)}</code>`); at = m.index + t.length;
+    const t = m[0];
+    out += esc(s.slice(at, m.index)) + (prose(t) ? esc(t) : `<code>${esc(t)}</code>`); at = m.index + t.length;
   }
   return out + esc(s.slice(at));
 }
@@ -395,7 +398,7 @@ function render() {
   if (keep && $('#' + typing)) { $('#' + typing).focus(); $('#' + typing).setSelectionRange(...keep); }
 }
 const notice = () => problem ? `<div class="notice" role="alert">${esc(problem)}</div>` : '';
-const modes = () => `<div class="seg" role="group" aria-label="How to study">${[['flip', 'Flip'], ['choice', 'Choices'], ['type', 'Type it']].map(([k, n]) => `<button data-do="mode" data-v="${k}" aria-pressed="${mode() === k}">${n}</button>`).join('')}</div>`;
+const modes = () => `<div class="seg" role="group" aria-label="How to study">${[['flip', 'Flip'], ['choice', 'Choices'], ['type', 'Type it'], ['blank', 'Blanks']].map(([k, n]) => `<button data-do="mode" data-v="${k}" aria-pressed="${mode() === k}">${n}</button>`).join('')}</div>`;
 const TABS = ['#ff8a80', '#ffc24d', '#c8ff4d', '#5fe8c4', '#6fdcff', '#d3a6ff']; // red, amber, green, teal, blue, purple
 const tabColour = d => TABS[d?.color] || TABS[[...(d?.id || '')].reduce((n, c) => n * 31 + c.charCodeAt(0) >>> 0, 7) % TABS.length];
 function mix(list) {
@@ -479,20 +482,46 @@ function choices(c) { // wrong answers of a similar length, from the same deck f
   const n = A(c).length; w.sort((x, y) => Math.abs(A(x).length - n) - Math.abs(A(y).length - n));
   return w.length < 2 ? null : shuffle([c, ...shuffle(w.slice(0, 7)).slice(0, 3)]).map(A);
 }
+/* Fill the Blank: hide the word that carries the answer. In code that is usually the method name; in sentences, the longer, less common words. */
+const FILLER = new Set('the and for are was were has have had not but you your all any can may its this that these those with from into onto than then when where which while what who how why use used uses using one two our out off per via also only each such more most some same many other another between before after about over under does did done will would should could been being they them their there here very just both like make makes made get gets lets let give gives given way ways thing things example http https www com org'.split(' '));
+function findGap(c) {
+  const a = A(c), q = new Set(norm(Q(c)).split(' ')), code = a.includes('`') ? [...a.matchAll(/```[\s\S]+?```|`[^`]+`/g)] : [...a.matchAll(CODEISH)].filter(m => !prose(m[0]));
+  const inCode = i => code.some(m => i >= m.index && i < m.index + m[0].length), asian = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u.test(a) && Intl.Segmenter;
+  const words = (asian ? [...new Intl.Segmenter(undefined, { granularity: 'word' }).segment(a)].filter(x => x.isWordLike).map(x => [x.segment, x.index]) : [...a.matchAll(/[\p{L}\p{M}\p{N}_]+(?:['’]\p{L}+)*/gu)].map(m => [m[0], m.index]))
+    .flatMap(([w, i]) => w.includes('_') && w.length > 14 ? [...w.matchAll(/[^_]+/g)].map(m => [m[0], i + m.index]) : [[w, i]]).filter(([w]) => w.length <= 24); // long_names_like_this lose one part, not everything
+  const rate = ([w, i]) => { const k = inCode(i), before = a[i - 1] || '', after = a[i + w.length] || '', low = w.toLowerCase();
+    if (!(w.length > 2 || /^[A-Z0-9]{2}$/.test(w) || (asian && w.length > 1)) || /['’]/.test(w) || (FILLER.has(low) && !(k && after === '('))) return null;
+    return Math.min(w.length, 9) / 3 + (k ? 2 : 0) + (after === '(' ? 2 : 0) + (/[A-Z].*[A-Z]|\d/.test(w) ? 1 : 0) - (q.has(norm(w)) ? 5 : 0) - (k && /["']/.test(before) ? 3 : 0) - (k && after === '.' && before !== '.' ? 2 : 0); };
+  const best = new Map(); for (const x of words) { const v = rate(x), low = x[0].toLowerCase(); if (v !== null && !(best.get(low)?.v >= v)) best.set(low, { v, w: x[0], code: inCode(x[1]) }); }
+  let l = [...best.values()].sort((x, y) => y.v - x.v); l = l.filter(x => x.v >= l[0].v - 2.5).slice(0, 5);
+  if (!l.length) l = words.slice().sort((x, y) => y[0].length - x[0].length).slice(0, 1).map(([w, i]) => ({ w, code: inCode(i) }));
+  const g = l[Math.random() * l.length | 0]; if (!g) return null;
+  return { word: g.w, code: g.code, at: words.filter(([w]) => w.toLowerCase() === g.w.toLowerCase()), hint: 0 }; // the same word is hidden everywhere it appears
+}
+function withGap(a, g, show) { // style the text as usual, then swap the hidden word for show(word)
+  let t = a; for (const [n, [w, i]] of [...g.at.entries()].reverse()) t = t.slice(0, i) + (w.includes('_') ? 'zq_' : 'zq') + `gap${n}qz` + t.slice(i + w.length);
+  return text(t).replace(/zq_?gap(\d+)qz/g, (_, n) => show(esc(g.at[n][0])));
+}
+const rightWord = (v, g, a) => { v = v.replace(/\(\)$/, '').trim(); return norm(v) === norm(a) || (g.code ? v.toLowerCase() === g.word.toLowerCase() : close(v, g.word)); }; // code has to be exact, words may have a small typo
+function fillGap() { const g = session.gap, v = $('#answer')?.value.trim(); document.querySelectorAll('.gap').forEach(e => e.textContent = (v || g.word.slice(0, g.hint)).padEnd(g.word.length, '\u00a0')); }
+function seeGap() { const e = $('.face.f .gap'), t = $('.face.f .tx'); if (e) t.scrollTop = e.offsetTop - t.offsetTop - t.clientHeight / 2; }
+const typing = () => session.kind === 'type' || session.kind === 'blank';
+const suggested = s => s.guess === null ? -1 : !s.guess ? 0 : s.gap?.hint ? 1 : 2; // using a hint suggests Hard
 function face() { // show the card at the front of the queue
   const s = session; while (s.queue.length && !cardOf(s.queue[0])) s.queue.shift();
-  const c = cardOf(s.queue[0]); if (!c) return finish();
-  s.flipped = false; s.picked = null; s.typed = null; s.guess = null; s.busy = false;
-  s.opts = s.mode === 'choice' ? choices(c) : null; s.kind = s.mode === 'choice' && !s.opts ? 'flip' : s.mode;
-  const long = t => t.length > 170 || t.split('\n').length > 6 ? ' long' : t.length <= (innerWidth > 700 ? 110 : 48) && !/\S{17}/.test(t) ? ' brief' : '', pct = Math.round(s.done / (s.done + s.queue.length) * 100), was = s.pct ?? 0; s.pct = pct;
+  s.busy = false; const c = cardOf(s.queue[0]); if (!c) return finish();
+  s.flipped = false; s.picked = null; s.typed = null; s.guess = null;
+  s.opts = s.mode === 'choice' ? choices(c) : null; s.gap = s.mode === 'blank' ? findGap(c) : null; s.kind = s.mode === 'choice' && !s.opts ? 'flip' : s.mode === 'blank' && !s.gap ? 'type' : s.mode;
+  const long = t => t.length > 170 || t.split('\n').length > 6 ? ' long' : t.length <= (innerWidth > 700 ? 110 : 48) && !/\S{17}/.test(t) ? ' brief' : '', pct = Math.round(s.done / (s.done + s.queue.length) * 100), was = s.pct ?? 0, where = esc(deckOf(c.deckId)?.name || '') + (isNew(c) ? ', new card' : ''); s.pct = pct;
   app.innerHTML = `<div class="bar"><button class="bare icon" data-do="quit" aria-label="Stop studying">${I.close}</button><span class="num grow"><b>${s.queue.length}</b> left</span><div class="prog" style="--n:${Math.min(24, s.done + s.queue.length)}" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${was}%"></i></div><button class="bare icon" data-do="mute" aria-label="Sound" aria-pressed="${sound()}">${sound() ? I.on : I.off}</button><button class="bare icon" data-do="undo" aria-label="Undo last answer" ${s.hist.length ? '' : 'disabled'}>${I.undo}</button><button class="bare icon" data-do="editnow" aria-label="Edit this card">${I.edit}</button></div>
-    <div class="stage" style="--tab:${tabColour(deckOf(c.deckId))}"><div class="pile ${s.kind === 'choice' || (Q(c) + A(c)).length > 260 ? '' : 'duo'}">${s.kind === 'choice' || (Q(c) + A(c)).length > 260 ? '' : `<div class="above"><span class="combo num ${s.combo >= 5 ? 'hot' : ''} pop" aria-live="polite">${s.combo >= 3 ? s.combo + ' in a row' : ''}</span>${dex(s.mood === 'up' ? (s.combo >= 5 ? 'cheer' : 'happy') : s.mood === 'down' ? 'oops' : 'happy', s.mood === 'up' ? 'hop' : s.mood === 'down' ? 'sag' : '')}</div>`}<div class="holder"><b class="stamp y" aria-hidden="true">Knew it</b><b class="stamp n" aria-hidden="true">Missed it</b><div class="flip" data-do="flip">
-      <div class="face f"><div class="hd">${esc(deckOf(c.deckId)?.name || '')}${isNew(c) ? ', new card' : ''}</div><div class="tx${long(Q(c))}"><div>${text(Q(c))}</div></div></div>
-      <div class="face b" aria-hidden="true"><div class="hd">${text(Q(c))}</div><div class="tx${long(A(c))}"><div>${text(A(c))}</div></div><div class="yours" hidden></div></div></div></div></div></div>
+    <div class="stage" style="--tab:${tabColour(deckOf(c.deckId))}"><div class="pile ${s.kind === 'choice' || (Q(c) + A(c)).length > 260 ? '' : 'duo'}">${s.kind === 'choice' || (Q(c) + A(c)).length > 260 ? '' : `<div class="above"><span class="combo num ${s.combo >= 5 ? 'hot' : ''} pop" aria-live="polite">${s.combo >= 3 ? s.combo + ' in a row' : ''}</span>${dex(s.mood === 'up' ? (s.combo >= 5 ? 'cheer' : 'happy') : s.mood === 'down' ? 'oops' : 'happy', s.mood === 'up' ? 'hop' : s.mood === 'down' ? 'sag' : '')}</div>`}<div class="holder"><b class="stamp y" aria-hidden="true">Knew it</b><b class="stamp n" aria-hidden="true">Missed it</b><div class="flip ${s.gap ? 'gapped' : ''}" data-do="flip">
+      <div class="face f">${s.gap ? `<div class="hd"><span class="which">${where}</span>${text(Q(c))}</div><div class="tx${long(A(c))}"><div>${withGap(A(c), s.gap, w => `<span class="gap" role="img" aria-label="blank" data-n="${w.length}">${'&nbsp;'.repeat(w.length)}</span>`)}</div></div>`
+        : `<div class="hd">${where}</div><div class="tx${long(Q(c))}"><div>${text(Q(c))}</div></div>`}</div>
+      <div class="face b" aria-hidden="true"><div class="hd">${text(Q(c))}</div><div class="tx${long(A(c))}"><div>${s.gap ? withGap(A(c), s.gap, w => `<mark>${w}</mark>`) : text(A(c))}</div></div><div class="yours" hidden></div></div></div></div></div></div>
     <div class="controls" id="ctl"></div>`;
   controls(); swipe($('.holder')); app.offsetWidth; $('.prog i').style.width = pct + '%';
   if (!calm) $('.holder').animate([{ transform: 'translateY(14px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 180, easing: 'ease-out' });
-  if (s.kind === 'type') $('#answer').focus();
+  if (typing()) $('#answer').focus({ preventScroll: true }); seeGap();
 }
 function controls() {
   const s = session, c = cardOf(s.queue[0]), el = $('#ctl'); if (!c) return;
@@ -500,17 +529,17 @@ function controls() {
     + (s.picked === null ? '' : `<button class="main wide" data-do="next">${s.guess ? 'Correct. Next card' : 'Not quite. Next card'}</button>`);
   else if (s.flipped) el.innerHTML = s.practice
       ? `<div class="grades" style="grid-template-columns:1fr 1fr"><button class="g0 ${s.guess === false ? 'pick' : ''}" data-do="grade" data-v="0">Missed it<small>see it again</small></button><button class="g3 ${s.guess ? 'pick' : ''}" data-do="grade" data-v="2">Knew it<small>next card</small></button></div>`
-      : `<div class="grades">${['Again', 'Hard', 'Good', 'Easy'].map((n, g) => `<button class="g${g} ${s.guess !== null && g === (s.guess ? 2 : 0) ? 'pick' : ''}" data-do="grade" data-v="${g}">${n}<small>${span(schedule(c, g).ivl)}</small></button>`).join('')}</div>`;
-  else if (s.kind === 'type') el.innerHTML = `<form id="typed" class="row" style="flex-wrap:nowrap"><input type="text" id="answer" placeholder="Type the answer" aria-label="Your answer" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="main">Check</button></form>`;
+      : `<div class="grades">${['Again', 'Hard', 'Good', 'Easy'].map((n, g) => `<button class="g${g} ${g === suggested(s) ? 'pick' : ''}" data-do="grade" data-v="${g}">${n}<small>${span(schedule(c, g).ivl)}</small></button>`).join('')}</div>`;
+  else if (typing()) el.innerHTML = `<form id="typed" class="row" style="flex-wrap:nowrap"><input type="text" id="answer" placeholder="${s.gap ? 'Missing word' : 'Type the answer'}" aria-label="${s.gap ? 'The missing word' : 'Your answer'}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">${s.gap ? '<button type="button" class="bare" data-do="hint">Hint</button>' : ''}<button class="main">Check</button></form>`;
   else el.innerHTML = `<button class="main px wide" data-do="flip">Show answer</button>`;
-  if (s.flipped && s.kind !== 'choice') el.innerHTML += `<p class="hint"><span class="keys">Press ${s.practice ? '1 or 2' : '1 to 4'} to answer, Space to look back at the question.</span><span class="touch">Swipe right if you knew it, left if you didn’t.</span></p>`;
+  if (s.flipped && s.kind !== 'choice') el.innerHTML += `<p class="hint"><span class="keys">Press ${s.practice ? '1 or 2' : '1 to 4'} to answer${s.guess !== null ? ', or Enter for the outlined one' : ''}. Space looks back at the question.</span><span class="touch">Swipe right if you knew it, left if you didn’t.</span></p>`;
 }
 function flip() { // the first turn reveals the answer; later turns only look back at the question
   const s = session, on = $('.flip').classList.toggle('on');
   $('.face.f').ariaHidden = String(on); $('.face.b').ariaHidden = String(!on);
   play([[on ? 330 : 294, 0, .05]], 'sine', .06); if (!s.flipped) { s.flipped = true; controls(); }
 }
-const canFlip = () => session && !session.busy && session.queue.length && session.kind !== 'choice' && (session.kind !== 'type' || session.flipped);
+const canFlip = () => session && !session.busy && session.queue.length && session.kind !== 'choice' && (!typing() || session.flipped);
 function log(d, sign = 1) { save(setDoc(path('meta', 'activity'), { days: { [dayKey()]: Object.fromEntries(Object.entries(d).map(([k, v]) => [k, increment(v * sign)])) } }, { merge: true })); }
 async function grade(g, dir) {
   const s = session, c = cardOf(s?.queue[0]); if (!c || s.busy) return; s.busy = true;
@@ -528,7 +557,7 @@ async function grade(g, dir) {
   if (session === s) face();
 }
 function undo() {
-  const s = session, h = s?.hist.pop(); if (!h || s.busy) return;
+  const s = session, h = s && !s.busy && s.hist.pop(); if (!h) return;
   Object.assign(s, { queue: h.queue, done: h.done, right: h.right, first: h.first, missed: h.missed, combo: h.combo, mood: '' });
   if (!s.practice && cardOf(h.id)) save(updateDoc(path('cards', h.id), Object.fromEntries(['ivl', 'ease', 'lapses', 'box', 'reviewed', 'due'].map(k => [k, h.was[k] ?? deleteField()]))));
   log(h.act, -1); face();
@@ -768,6 +797,7 @@ const act = {
   missed() { const s = session, l = [...s.missed].map(cardOf).filter(Boolean); begin(shuffle(l), { deckId: s.deckId, practice: true }); session.from = s.from; },
   flip() { if (!$('.holder')?.dataset.moved && !String(getSelection()) && canFlip()) flip(); }, grade: (_, v) => grade(+v), undo, quit, editnow: () => session.queue.length && cardForm(cardOf(session.queue[0])),
   pick(_, v) { const s = session; if (s.picked !== null) return; s.picked = +v; s.guess = s.opts[+v] === A(cardOf(s.queue[0])); s.guess ? ding(s.combo + 1) : thud(); controls(); $('[data-do=next]').focus({ preventScroll: true }); $('.opts .yes').scrollIntoView({ block: 'nearest' }); },
+  hint() { const g = session.gap; g.hint = Math.min(g.hint + 1, Math.max(1, g.word.length - 1)); $('#answer').value = ''; $('#answer').focus({ preventScroll: true }); fillGap(); play([[523, 0, .05]], 'sine', .06); },
   next: () => grade(session.guess ? 2 : 0)
 };
 const here = () => deckOf(decodeURIComponent(location.hash.slice(6)));
@@ -775,9 +805,9 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-do]'
 app.addEventListener('submit', e => { if (e.target.id !== 'addtodo') return; e.preventDefault(); const t = draft.trim(); if (!t) return $('#todo').focus();
   const old = Object.entries(meta.todo?.items || {}).filter(([, x]) => !x.daily && x.done && !ticked(x)).map(([k]) => [k, deleteField()]); // one-time jobs finished on an earlier day
   draft = ''; setTodo({ ...Object.fromEntries(old), ['t' + now().toString(36) + Math.random().toString(36).slice(2, 6)]: { t, daily: draftDaily, done: '', at: now() } }); draftDaily = false; render(); $('#todo').focus(); });
-app.addEventListener('input', e => { if (e.target.id === 'todo') draft = e.target.value; if (e.target.id === 'search') { query = e.target.value; render(); } });
+app.addEventListener('input', e => { if (e.target.id === 'answer' && session?.gap) fillGap(); if (e.target.id === 'todo') draft = e.target.value; if (e.target.id === 'search') { query = e.target.value; render(); } });
 app.addEventListener('change', e => { if (e.target.id === 'daily') draftDaily = e.target.checked; if (e.target.id === 'filter') { filter = e.target.value; render(); } if (e.target.id === 'rev') pref.set('reverse', e.target.checked ? '1' : ''); });
-app.addEventListener('submit', e => { if (e.target.id !== 'typed') return; e.preventDefault(); const s = session, v = $('#answer').value.trim(), c = cardOf(s.queue[0]); s.typed = v; s.guess = v ? close(v, A(c)) : false;
+app.addEventListener('submit', e => { if (e.target.id !== 'typed') return; e.preventDefault(); const s = session, v = $('#answer').value.trim(), c = cardOf(s.queue[0]); s.typed = v; s.guess = v ? (s.gap ? rightWord(v, s.gap, A(c)) : close(v, A(c))) : false;
   const y = $('.yours'); y.hidden = false; y.innerHTML = v ? `<b style="color:var(--${s.guess ? 'good' : 'again'})">${s.guess ? 'Matches' : 'Different'}</b> You wrote: ${esc(v)}` : 'You left this blank.'; document.activeElement.blur(); flip(); });
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && dlg.open) { e.preventDefault(); return dlg.querySelector('form').requestSubmit(); }
@@ -788,12 +818,13 @@ document.addEventListener('keydown', e => {
   if (!s.queue.length) return;
   if (e.key === ' ') { e.preventDefault(); document.activeElement.blur(); return s.kind === 'choice' ? s.picked !== null && act.next() : canFlip() && flip(); }
   if (e.key === 'e') { e.preventDefault(); return act.editnow(); }
+  if (e.key === 'Enter' && !e.repeat && e.target === document.body && s.flipped && s.guess !== null) return grade(suggested(s));
   const n = s.kind === 'choice' && /^[a-d]$/i.test(e.key) ? 'abcd'.indexOf(e.key.toLowerCase()) : +e.key - 1; if (!(n >= 0 && n < 4)) return;
   if (s.kind === 'choice') { if (n < s.opts.length) act.pick(0, n); } else if (s.flipped) { if (!s.practice) grade(n); else if (n < 2) grade(n ? 2 : 0); }
 });
 // The on-screen keyboard covers the page instead of resizing it, so fit the card into what is left.
 const fit = () => { const v = visualViewport, set = (k, x) => document.documentElement.style.setProperty(k, x); if (v.scale > 1.05) return; const kb = v.height < innerHeight - 120 || (innerHeight < 440 && innerWidth < 560);
-  document.body.classList.toggle('kb', kb); kb ? (set('--vh', v.height + 'px'), set('--kb', Math.max(0, innerHeight - v.height - v.offsetTop) + 'px')) : set('--vh', ''); if (session) scrollTo(0, 0); };
+  document.body.classList.toggle('kb', kb); kb ? (set('--vh', v.height + 'px'), set('--kb', Math.max(0, innerHeight - v.height - v.offsetTop) + 'px')) : set('--vh', ''); if (session) { scrollTo(0, 0); seeGap(); } };
 if (window.visualViewport) { visualViewport.addEventListener('resize', fit); visualViewport.addEventListener('scroll', () => { if (dlg.open) fit(); }); fit(); }
 // Counts depend on the clock, so refresh them when you come back to the page.
 document.addEventListener('visibilitychange', () => { if (!document.hidden && user && !session && !dlg.open) render(); });
