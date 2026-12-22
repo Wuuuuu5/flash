@@ -149,6 +149,10 @@ body.studying #app{height:100vh;height:var(--vh,100dvh);max-width:720px;padding-
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .sw{display:flex;gap:10px;flex-wrap:wrap} .sw input{appearance:none;-webkit-appearance:none;width:44px;height:44px;margin:0;border-radius:8px;background:var(--c);cursor:pointer} .sw input:checked{box-shadow:0 0 0 3px var(--desk),0 0 0 6px var(--ink)}
 .ghost{background:var(--card);border-radius:12px;animation:pulse 1.2s infinite alternate} @keyframes pulse{to{opacity:.45}}
+/* exam */
+.marks{order:9;flex:0 0 100%;display:flex;gap:3px;height:12px;margin-top:8px} .marks i{flex:1;background:var(--off)} .marks .a{background:var(--cyan)} .marks .now{box-shadow:inset 0 0 0 3px var(--ink)}
+.ask.two{flex-direction:column;gap:14px} .ask.two > div:last-child{font-weight:400;font-size:1.3rem} .ask.two > div:first-child{margin:0} .opts .sel{background:var(--cyan)} .opts .sel,.opts .sel *,.opts .sel::before{color:var(--dark)!important} .nav{display:flex;gap:10px;align-items:center} .nav .main{flex:1} .nav form{display:contents} .nav form .main{flex:none;min-width:92px}
+.verdict{font-size:3.6rem!important;color:var(--lime)} .verdict.low{color:var(--pink)} .again{display:grid;gap:10px} .again li{padding:14px 16px;display:grid;gap:6px;overflow-wrap:anywhere;white-space:pre-wrap} .again b{line-height:1.4} .again .mine{color:var(--pink)} .bydeck{display:grid;gap:10px} .bydeck div{display:grid;gap:5px} .bydeck span{display:flex;justify-content:space-between;gap:12px}
 /* fill the blank */
 .gap{padding:0 .22em;-webkit-box-decoration-break:clone;box-decoration-break:clone;border-bottom:3px solid var(--gold);background:rgba(255,194,77,.14);color:var(--gold);font-weight:700} mark,mark *{background:var(--lime);color:var(--dark)} mark{padding:0 .22em;border-radius:3px;font-weight:700}
 .gapped .face.f .hd{color:var(--ink);font-weight:700;font-size:1.15rem;max-height:45%} .gapped .face.f .tx{font-weight:400} .face .which{display:block;color:var(--tab);font-weight:500;font-size:1rem;margin-bottom:4px} body.kb .which{display:none} #typed button{flex:none} #typed .bare{padding-inline:8px;color:var(--gold);font-weight:700}
@@ -163,13 +167,13 @@ body.studying .done{align-self:start;overflow:auto;max-height:100%;display:grid;
 .done h1{font-size:1.9rem} .score{display:flex;gap:28px;flex-wrap:wrap} .score b{display:block;font-size:2.2rem;line-height:1.1;color:var(--lime)}
 
 /* keyboard open: give the space to the card */
-body.kb .above,body.kb .hint{display:none} body.kb .pile.duo{height:100%;margin-top:0} body.kb.studying #app{gap:8px;padding-bottom:10px} body.kb .controls{min-height:0} body.kb .prog{margin-top:2px;height:8px}
+body.kb .above,body.kb .hint{display:none} body.kb .pile.duo{height:100%;margin-top:0} body.kb.studying #app{gap:8px;padding-bottom:10px} body.kb .controls{min-height:0} body.kb .prog,body.kb .marks{margin-top:2px;height:8px} body.kb .ask{padding:12px 16px} body.kb .ask.two{font-size:1.1rem;gap:6px} body.kb .ask.two > div:last-child{font-size:1.1rem}
 body.kb .face .hd{padding:10px 16px 2px;font-size:.92rem} body.kb .face .tx{padding:4px 16px 10px} body.kb .face .tx.brief{font-size:1.4rem} body.kb .face .tx:not(.brief,.long){font-size:1.2rem}
 body.kb dialog[open]{margin-bottom:var(--kb,0px);max-height:calc(var(--vh) - 10px)}
 /* phone on its side: card on the left, answers on the right */
 @media(min-width:560px) and (max-height:520px){
   body.studying #app{max-width:none;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px 14px} .bar,.pairs,body.studying .done{grid-column:1/-1}
-  .prog{order:0;flex:1 1 80px;margin:0 8px} .bar:has(.prog) .num.grow{flex:none} .above,.pairs + .hint,.controls .hint{display:none} .pile.duo{height:100%;margin-top:0} .pairs{gap:6px}
+  .prog,.marks{order:0;flex:1 1 80px;margin:0 8px} .bar:has(.prog,.marks) .num.grow{flex:none} .above,.pairs + .hint,.controls .hint{display:none} .pile.duo{height:100%;margin-top:0} .pairs{gap:6px}
   .controls{min-height:0;align-content:center;overflow:auto;grid-template-rows:auto} .controls:has(.opts){align-content:stretch;grid-template-rows:minmax(0,1fr) auto} .opts{max-height:none} .grades{grid-template-columns:repeat(2,minmax(0,1fr))} .ask{max-height:none}
   .arena,.duel{gap:6px} .foe .boss{width:64px;height:56px} .foe > div{gap:2px} .foe .px{font-size:1.25rem}
   .cols .hero{gap:8px;padding-top:12px} .hero .dex{width:64px;height:52px} .hero h1{font-size:2.3rem} #app:has(.cols){gap:12px}
@@ -342,7 +346,8 @@ const STAMPS = [ // id, big text, small text, what to do, test(extra facts about
   ['r100', '100', 'right', 'Get 100 answers right', () => allRight() >= 100], ['r500', '500', 'right', 'Get 500 answers right', () => allRight() >= 500], ['r2000', '2000', 'right', 'Get 2000 answers right', () => allRight() >= 2000],
   ['k10', '10', 'known', 'Get 10 cards to Known', () => cards.filter(c => level(c) === 'known').length >= 10], ['k100', '100', 'known', 'Get 100 cards to Known', () => cards.filter(c => level(c) === 'known').length >= 100],
   ['match', '40s', 'match', 'Match 10 pairs in under 40 seconds', x => x.match < 40], ['sprint', '200', 'points', 'Score 200 in a Sprint', x => x.sprint >= 200],
-  ['boss', 'KO', 'boss', 'Beat your first boss', x => x.boss >= 1], ['boss6', 'KO', 'all six', 'Beat all six bosses of a deck', x => x.boss >= 6]];
+  ['boss', 'KO', 'boss', 'Beat your first boss', x => x.boss >= 1], ['boss6', 'KO', 'all six', 'Beat all six bosses of a deck', x => x.boss >= 6],
+  ['exam', '80%', 'exam', 'Score 80% in an exam of 20 or more', x => x.exam >= 80 && x.asked >= 20], ['ace', 'A+', 'exam', 'Get every question right in an exam of 10 or more', x => x.exam === 100 && x.asked >= 10]];
 const has = id => meta.play?.awards?.[id];
 function award(x = {}) { const got = STAMPS.filter(([id, , , , ok]) => !has(id) && ok(x)); if (got.length) save(setDoc(path('meta', 'play'), { awards: Object.fromEntries(got.map(g => [g[0], now()])) }, { merge: true })); return got; }
 const stamp = ([id, big, small, how], on) => `<li class="${on ? '' : 'off'}"><div class="ink" aria-hidden="true">${big}<small>${small}</small></div><span>${how}</span>${on ? '' : '<span class="small">Not yet</span>'}</li>`;
@@ -425,7 +430,7 @@ function home() {
     return `<li style="--tab:${tabColour(d)}"><button class="deck ${can ? 'can' : ''}" data-do="open" data-id="${esc(d.id)}"><span class="nm"><h3>${esc(d.name)}</h3><span class="small soft num">${l.length ? `${plural(l.length, 'card')}, ${m.n.known} known${can ? '' : '. Up to date'}` : 'Empty'}</span></span>${m.bar}</button>${can ? `<button class="play num" data-do="study" data-id="${esc(d.id)}" aria-label="Study ${esc(d.name)}, ${plural(can, 'card')} today">${I.play}${can}</button>` : ''}</li>`; }).join('')}</ul>`
     : `<div class="blank"><h3>No decks yet</h3><p class="soft">Make a deck, then add cards one at a time or paste a whole list.</p><button class="main" data-do="newdeck">New deck</button></div>`}</section>`;
   const days = !cards.length ? '' : `<section class="o4"><h2 class="px">Days played</h2><div class="slip num" role="img" aria-label="Days studied in the last four weeks: ${Array.from({ length: 22 + wd }, (_, i) => answered(i)).filter(Boolean).length}">${[...'MTWTFSS'].map(x => `<span class="d">${x}</span>`).join('')}${slip}</div></section>`;
-  app.innerHTML = notice() + hud + `<div class="cols"${cards.length ? '' : ' style="grid-template-columns:minmax(0,1fr)"'}><div class="col">${hero}${games()}</div><div class="col">${cards.length ? checklist() : ''}${list}${days}</div></div>`;
+  app.innerHTML = notice() + hud + `<div class="cols"${cards.length ? '' : ' style="grid-template-columns:minmax(0,1fr)"'}><div class="col">${hero}${exam()}${games()}</div><div class="col">${cards.length ? checklist() : ''}${list}${days}</div></div>`;
 }
 function games(id) {
   const n = inDeck(id).length, k = id || 'all', b = meta.play?.best || {}; if (n < 5) return '';
@@ -451,7 +456,7 @@ function deckPage(d) {
       <div class="row">${p.cards.length ? `<button class="main px" data-do="study" data-id="${esc(d.id)}">Press start</button>` : m.n.new ? `<button class="main" data-do="more" data-id="${esc(d.id)}">Learn ${Math.min(10, m.n.new)} more now</button>` : ''}
         <button data-do="practice" data-id="${esc(d.id)}">Practise all ${l.length}</button>${hard ? `<button data-do="tricky" data-id="${esc(d.id)}">Practise ${hard} tricky</button>` : ''}</div>
       <p class="small soft">Practice is extra. It never changes when cards come back.</p></div></section>`;
-  h += games(d.id);
+  h += exam(d.id) + games(d.id);
   h += `<div class="row"><h2 class="grow px">Cards</h2><button data-do="bulk">Paste a list</button><button data-do="newcard">Add card</button></div>`;
   if (l.length) h += `<div class="row"><div class="grow" style="flex-basis:200px"><input type="search" id="search" placeholder="Search this deck" aria-label="Search this deck" value="${esc(query)}" autocomplete="off"></div>
     <select id="filter" aria-label="Show" style="width:auto">${[['all', 'All cards'], ['new', 'New'], ['learning', 'Learning'], ['known', 'Known']].map(([k, n]) => `<option value="${k}" ${filter === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`;
@@ -504,7 +509,7 @@ function withGap(a, g, show) { // style the text as usual, then swap the hidden 
 }
 const rightWord = (v, g, a) => { v = v.replace(/\(\)$/, '').trim(); return norm(v) === norm(a) || (g.code ? v.toLowerCase() === g.word.toLowerCase() : close(v, g.word)); }; // code has to be exact, words may have a small typo
 function fillGap() { const g = session.gap, v = $('#answer')?.value.trim(); document.querySelectorAll('.gap').forEach(e => e.textContent = (v || g.word.slice(0, g.hint)).padEnd(g.word.length, '\u00a0')); }
-function seeGap() { const e = $('.face.f .gap'), t = $('.face.f .tx'); if (e) t.scrollTop = e.offsetTop - t.offsetTop - t.clientHeight / 2; }
+function seeGap() { const e = $('.face.f .gap, .ask .gap'), t = $('.face.f .tx, .ask'); if (e) t.scrollTop += e.getBoundingClientRect().top - t.getBoundingClientRect().top - t.clientHeight / 2; }
 const typing = () => session.kind === 'type' || session.kind === 'blank';
 const suggested = s => s.guess === null ? -1 : !s.guess ? 0 : s.gap?.hint ? 1 : 2; // using a hint suggests Hard
 function face() { // show the card at the front of the queue
@@ -583,7 +588,7 @@ function pool(id, max) { // cards short enough to read at speed, ones you have a
 function game(kind, id) {
   const from = session ? session.from : location.hash;
   session = { game: kind, id: id || '', key: id || 'all', from, rev: false, queue: [], hist: [], combo: 0, top: 0, right: 0, wrong: 0, lvl: levelAt(allRight()) };
-  location.hash = '#study'; document.body.classList.add('studying'); ({ match: matchStart, sprint: sprintStart, boss: bossStart })[kind]();
+  location.hash = '#study'; document.body.classList.add('studying'); ({ match: matchStart, sprint: sprintStart, boss: bossStart, exam: examStart })[kind]();
 }
 const gameBar = mid => `<div class="bar"><button class="bare icon" data-do="quit" aria-label="Stop playing">${I.close}</button>${mid}<button class="bare icon" data-do="mute" aria-label="Sound" aria-pressed="${sound()}">${sound() ? I.on : I.off}</button></div>`;
 function matchStart() {
@@ -688,6 +693,70 @@ function bossOver(win) {
       <div class="row"><button class="main px" data-do="boss" data-id="${esc(s.id)}">${win ? 'Next boss' : 'Try again'}</button><button data-do="quit">Done</button></div>${won(w)}
       ${miss.length ? `<div style="display:grid;gap:10px"><h3>Worth another look</h3><ul class="list">${miss.map(c => `<li><div class="item" style="cursor:auto"><span class="q">${text(c.front)}</span><span>${text(c.back)}</span></div></li>`).join('')}</ul></div>` : ''}</div>`; }, win ? 800 : 1900);
 }
+/* Exam Mode: mixed questions, no feedback until the end. Like the games, it never changes when cards come back. */
+function exam(id) {
+  const x = meta.play?.exams?.[id || 'all']; if (inDeck(id).length < 5) return '';
+  return `<section class="o3" style="display:grid;gap:12px"><h2 class="px">Exam</h2><div class="tiles"><button class="foe-tile" style="--foe:var(--gold)" data-do="exam" data-id="${esc(id || '')}"><svg class="boss" viewBox="0 0 16 14" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ffc24d" d="M2 1h12v13H2z"/><path fill="#f3f0ff" d="M3 2h10v11H3z"/><path fill="#ff7db8" d="M6 0h4v3H6z"/><path fill="#120e26" d="M8 5h4v1H8zM8 8h4v1H8zM8 11h4v1H8z"/><path fill="#4b3d8f" d="M4 5h2v1H4zM4 8h2v1H4zM4 11h2v1H4z"/></svg><b class="px">Exam Mode</b><span>Mixed questions, no help</span><span class="num soft">${x ? `Last ${x.last}%, best ${x.best}%` : 'Not taken yet'}</span></button></div></section>`;
+}
+function examSetup(id) {
+  const have = inDeck(id).length, sizes = [10, 20, 40].filter(n => n < have); if (have <= 60) sizes.push(have); const n = +pref.get('exn', 20), t = pref.get('ext', '30'), pick = sizes.includes(n) ? n : sizes.filter(x => x <= n).pop() ?? sizes[0];
+  open(`<h2>${id ? `Exam: ${esc(deckOf(id).name)}` : 'Exam: all decks'}</h2><p class="soft">You won’t see what’s right or wrong until the end. You can skip questions, go back and change answers.</p>
+    <label class="f">Questions<select id="exn">${sizes.map(x => `<option value="${x}" ${x === pick ? 'selected' : ''}>${x === have ? `All ${x}` : x} questions</option>`).join('')}</select></label>
+    <label class="f">Time<select id="ext">${[['30', '30 seconds a question'], ['60', '1 minute a question'], ['0', 'No time limit']].map(([v, w]) => `<option value="${v}" ${v === t ? 'selected' : ''}>${w}</option>`).join('')}</select></label>
+    <div class="row"><button class="main">Start exam</button>${cancel()}</div>`, () => { pref.set('exn', $('#exn').value); pref.set('ext', $('#ext').value); const want = { n: +$('#exn').value, each: +$('#ext').value }; dlg.close(); examWant = want; game('exam', id); });
+}
+let examWant;
+function examStart() {
+  const s = session, all = inDeck(s.id || null); s.deckId = s.id || null; s.qs = []; s.at = 0;
+  for (const c of [...shuffle(all.filter(c => !isNew(c))), ...shuffle(all.filter(isNew))]) { // cards you have studied come first
+    if (s.qs.length >= examWant.n) break; const opts = choices(c), gap = findGap(c), kind = opts && (!gap || Math.random() < .5) ? 'choice' : gap ? 'blank' : null;
+    if (kind) s.qs.push({ c, kind, opts, gap, pick: null, v: '' });
+  }
+  if (s.qs.length < 5) { quit(); return toast('An exam needs at least 5 cards with different answers.'); }
+  shuffle(s.qs); s.t0 = now(); s.end = examWant.each ? s.t0 + s.qs.length * examWant.each * 1000 : 0; examShow();
+  const tick = () => { if (session !== s || s.over) return; const c = $('.clock'), left = Math.max(0, Math.ceil((s.end - now()) / 1000)); if (c) { c.textContent = clock(left); c.style.color = left <= 30 ? 'var(--pink)' : ''; } if (!left) return examEnd(true); setTimeout(tick, 250); }; if (s.end) tick();
+}
+const clock = t => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`, given = q => q.kind === 'choice' ? q.pick !== null : !!q.v.trim();
+function examShow() {
+  const s = session, q = s.qs[s.at], last = s.at === s.qs.length - 1; s.gap = q.kind === 'blank' ? q.gap : null;
+  const back = `<button type="button" class="${q.kind === 'blank' ? 'icon' : ''}" data-do="exback" aria-label="Back" ${s.at ? '' : 'disabled'}>${q.kind === 'blank' ? I.back : 'Back'}</button>`;
+  app.innerHTML = `<div class="bar"><button class="bare icon" data-do="exleave" aria-label="Leave the exam">${I.close}</button><span class="num grow"><b>${s.at + 1}</b> of ${s.qs.length}</span>${s.end ? `<span class="clock num" role="timer">${clock(Math.max(0, Math.ceil((s.end - now()) / 1000)))}</span>` : ''}<div class="marks" role="img"></div></div>
+    <div class="ask ${s.gap ? 'two' : ''}"><div>${text(Q(q.c))}</div>${s.gap ? `<div>${withGap(A(q.c), q.gap, w => `<span class="gap" role="img" aria-label="blank">${'&nbsp;'.repeat(w.length)}</span>`)}</div>` : ''}</div>
+    <div class="controls">${q.kind === 'choice' ? `<div class="opts" role="group" aria-label="Answers">${q.opts.map((x, i) => `<button data-do="expick" data-v="${i}" aria-pressed="false">${text(x)}</button>`).join('')}</div>` : ''}
+      <div class="nav">${back}${q.kind === 'blank' ? `<form id="exform"><input type="text" id="answer" placeholder="Missing word" aria-label="The missing word" value="${esc(q.v)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next"><button class="main" id="exnext">Next</button></form>` : `<button class="main" id="exnext" data-do="exnext">Next</button>`}</div></div>`;
+  if (s.gap) { fillGap(); $('#answer').focus({ preventScroll: true }); seeGap(); } examMarks();
+}
+function examMarks() { // what is answered so far, without saying whether it is right
+  const s = session, q = s.qs[s.at], n = s.qs.filter(given).length, m = $('.marks'); m.innerHTML = s.qs.map((x, i) => `<i class="${given(x) ? 'a' : ''} ${i === s.at ? 'now' : ''}"></i>`).join(''); m.setAttribute('aria-label', `${n} of ${s.qs.length} answered`);
+  document.querySelectorAll('[data-do=expick]').forEach((b, i) => { b.classList.toggle('sel', q.pick === i); b.setAttribute('aria-pressed', q.pick === i); });
+  $('#exnext').textContent = s.at === s.qs.length - 1 ? 'Finish' : given(q) ? 'Next' : 'Skip';
+}
+function examPick(i) { const q = session.qs[session.at]; if (session.over || q.kind !== 'choice' || !q.opts[i]) return; q.pick = i; play([[440, 0, .04]], 'sine', .05); examMarks(); $('#exnext').focus({ preventScroll: true }); }
+function examNext() {
+  const s = session; if (s.over) return; if (s.at < s.qs.length - 1) { s.at++; return examShow(); }
+  const n = s.qs.filter(q => !given(q)).length; if (!n) return examEnd();
+  open(`<h2>${plural(n, 'question')} without an answer</h2><p>Empty questions count as wrong.</p><div class="row"><button class="main">Finish anyway</button>${cancel('Go back')}</div>`, () => { dlg.close(); examEnd(); });
+}
+function examLeave() { open('<h2>Leave the exam?</h2><p>Your answers so far won’t be saved.</p><div class="row"><button class="bad">Leave</button>' + cancel('Keep going') + '</div>', () => { dlg.close(); quit(); }); }
+function examEnd(late) {
+  const s = session; if (s.over) return; s.over = true; if (dlg.open) dlg.close();
+  for (const q of s.qs) q.ok = given(q) && (q.kind === 'choice' ? q.opts[q.pick] === A(q.c) : rightWord(q.v, q.gap, A(q.c)));
+  const n = s.qs.length, right = s.qs.filter(q => q.ok).length, pct = Math.round(right / n * 100), wrong = s.qs.filter(q => !q.ok), took = Math.round((now() - s.t0) / 1000), done = s.qs.filter(given).length, old = meta.play?.exams?.[s.key];
+  s.missed = new Set(wrong.map(q => q.c.id)); save(setDoc(path('meta', 'play'), { exams: { [s.key]: { last: pct, best: Math.max(pct, old?.best ?? 0), at: now(), n } } }, { merge: true }));
+  const goalHit = done ? tally({ r: done, c: right, n: 0 }) : false, w = award({ exam: pct, asked: n }), up = levelAt(allRight()) > s.lvl ? levelAt(allRight()) : 0;
+  if (!goalHit) { if (up || w.length || pct >= 80) party(up ? `Level ${up}` : `${pct}%`, up ? '' : 'Great exam'); else play([[523, 0, .12], [659, .12, .2]]); }
+  const say = pct >= 90 ? 'You really know this.' : pct >= 70 ? 'Good work. A few to tidy up.' : pct >= 40 ? 'Getting there. The list below shows what to study.' : 'Now you know what to work on.', change = !old ? '' : pct > old.last ? `Up from ${old.last}% last time.` : pct < old.last ? `Last time you got ${old.last}%.` : 'The same as last time.';
+  const by = new Map(); for (const q of s.qs) { const b = by.get(q.c.deckId) || by.set(q.c.deckId, { n: 0, ok: 0 }).get(q.c.deckId); b.n++; if (q.ok) b.ok++; }
+  app.innerHTML = `<div class="bar" style="min-height:44px"></div><div class="done"><section><div class="perch">${dex(pct >= 70 ? 'cheer' : 'happy', 'hop')}</div><div class="today"><div class="hd small soft"><span>${late ? 'Time’s up' : 'Exam finished'}</span><span>${esc(deckOf(s.id)?.name || 'All decks')}</span></div><div class="bd"><div><p class="big verdict num ${pct < 50 ? 'low' : ''}">${pct}%</p><h1 style="font-size:1.35rem">${say}</h1></div>
+      <p class="soft num">${right} of ${n} right in ${took < 60 ? plural(took, 'second') : `${took / 60 | 0} min ${took % 60} s`}. ${change}</p><div class="ticks" aria-hidden="true">${s.qs.map(q => `<i class="${q.ok ? '' : 'x'}"></i>`).join('')}</div>
+      ${by.size > 1 ? `<div class="bydeck num">${[...by].sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n).map(([id, b]) => `<div style="--tab:${tabColour(deckOf(id))}"><span><b>${esc(deckOf(id)?.name)}</b><span class="soft">${b.ok} of ${b.n}</span></span><div class="mix" style="--n:${b.n}"><i class="k" style="width:${b.ok / b.n * 100}%"></i></div></div>`).join('')}</div>` : ''}</div></div></section>
+    <div class="row">${wrong.length ? `<button class="main" data-do="missed">Practise the ${wrong.length} you missed</button>` : ''}<button class="${wrong.length ? '' : 'main'}" data-do="exam" data-id="${esc(s.id)}">New exam</button><button data-do="quit">Done</button></div>${won(w)}
+    ${wrong.length ? `<div class="again"><h3>Study these again</h3><ul class="list">${wrong.map(q => `<li><b>${text(Q(q.c))}</b><span>${q.kind === 'blank' ? withGap(A(q.c), q.gap, w => `<mark>${w}</mark>`) : text(A(q.c))}</span><span class="small mine">${!given(q) ? 'No answer' : q.kind === 'blank' ? `You wrote: ${esc(q.v.trim())}` : `You chose: ${esc(q.opts[q.pick])}`}</span></li>`).join('')}</ul></div>` : ''}</div>`;
+}
+function examKey(e) {
+  if (session.over) return; const i = 'abcd1234'.indexOf(e.key.toLowerCase()); if (e.key.length === 1 && i >= 0) return examPick(i % 4);
+  if (e.key === 'ArrowLeft') act.exback(); if (e.key === 'ArrowRight' || (e.key === 'Enter' && e.target === document.body && !e.repeat)) examNext();
+}
 function swipe(el) {
   let x0 = null, y0, dx = 0, id;
   el.addEventListener('pointerdown', e => { if (session.flipped && !session.busy && session.kind !== 'choice' && e.pointerType !== 'mouse') { x0 = e.clientX; y0 = e.clientY; dx = 0; id = e.pointerId; } });
@@ -791,7 +860,8 @@ const act = {
   one: () => { const l = plan().cards; l.length ? begin(l.slice(0, 1)) : begin(shuffle(inDeck().slice()).slice(0, 1), { practice: true }); },
   tick: id => { const t = todos().find(x => x.id === id); if (!t) return; const on = !ticked(t); setTodo({ [id]: { done: on ? dayKey() : '' } }); if (on) { ding(1); if (allTicked()) party('All done', 'Every box is ticked'); } $(`[data-do=tick][data-id="${id}"]`)?.focus({ preventScroll: true }); },
   untodo: id => { const { id: _, ...t } = todos().find(x => x.id === id); setTodo({ [id]: deleteField() }); toast('Removed from your checklist.', () => setTodo({ [id]: t })); },
-  five: () => begin(plan().cards.slice(0, 5)), stamps: () => go('#stamps'), match: id => game('match', id), sprint: id => game('sprint', id), boss: id => game('boss', id), strike: (_, v) => strike(+v), dash: (_, v) => dash(+v),
+  five: () => begin(plan().cards.slice(0, 5)), stamps: () => go('#stamps'), match: id => game('match', id), sprint: id => game('sprint', id), boss: id => game('boss', id), strike: (_, v) => strike(+v),
+  exam: id => examSetup(id), expick: (_, v) => examPick(+v), exnext: () => examNext(), exback() { const s = session; if (!s.over && s.at) { s.at--; examShow(); } }, exleave: () => examLeave(), dash: (_, v) => dash(+v),
   mute(_, v, b) { pref.set('sound', sound() ? '0' : '1'); b.innerHTML = sound() ? I.on : I.off; b.setAttribute('aria-pressed', sound()); if (sound()) ding(1); }, pair: (_, v, b) => pair(b),
   practice: id => begin(shuffle(inDeck(id).slice()), { deckId: id, practice: true }), tricky: id => begin(shuffle(tricky(id)), { deckId: id, practice: true }),
   missed() { const s = session, l = [...s.missed].map(cardOf).filter(Boolean); begin(shuffle(l), { deckId: s.deckId, practice: true }); session.from = s.from; },
@@ -805,14 +875,15 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-do]'
 app.addEventListener('submit', e => { if (e.target.id !== 'addtodo') return; e.preventDefault(); const t = draft.trim(); if (!t) return $('#todo').focus();
   const old = Object.entries(meta.todo?.items || {}).filter(([, x]) => !x.daily && x.done && !ticked(x)).map(([k]) => [k, deleteField()]); // one-time jobs finished on an earlier day
   draft = ''; setTodo({ ...Object.fromEntries(old), ['t' + now().toString(36) + Math.random().toString(36).slice(2, 6)]: { t, daily: draftDaily, done: '', at: now() } }); draftDaily = false; render(); $('#todo').focus(); });
-app.addEventListener('input', e => { if (e.target.id === 'answer' && session?.gap) fillGap(); if (e.target.id === 'todo') draft = e.target.value; if (e.target.id === 'search') { query = e.target.value; render(); } });
+app.addEventListener('input', e => { if (e.target.id === 'answer' && session?.gap) { fillGap(); if (session.game === 'exam') { session.qs[session.at].v = e.target.value; examMarks(); } } if (e.target.id === 'todo') draft = e.target.value; if (e.target.id === 'search') { query = e.target.value; render(); } });
 app.addEventListener('change', e => { if (e.target.id === 'daily') draftDaily = e.target.checked; if (e.target.id === 'filter') { filter = e.target.value; render(); } if (e.target.id === 'rev') pref.set('reverse', e.target.checked ? '1' : ''); });
-app.addEventListener('submit', e => { if (e.target.id !== 'typed') return; e.preventDefault(); const s = session, v = $('#answer').value.trim(), c = cardOf(s.queue[0]); s.typed = v; s.guess = v ? (s.gap ? rightWord(v, s.gap, A(c)) : close(v, A(c))) : false;
+app.addEventListener('submit', e => { if (e.target.id === 'exform') { e.preventDefault(); return examNext(); } if (e.target.id !== 'typed') return; e.preventDefault(); const s = session, v = $('#answer').value.trim(), c = cardOf(s.queue[0]); s.typed = v; s.guess = v ? (s.gap ? rightWord(v, s.gap, A(c)) : close(v, A(c))) : false;
   const y = $('.yours'); y.hidden = false; y.innerHTML = v ? `<b style="color:var(--${s.guess ? 'good' : 'again'})">${s.guess ? 'Matches' : 'Different'}</b> You wrote: ${esc(v)}` : 'You left this blank.'; document.activeElement.blur(); flip(); });
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && dlg.open) { e.preventDefault(); return dlg.querySelector('form').requestSubmit(); }
   const s = session; if (!s || dlg.open || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && e.key !== 'Escape' || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.key === 'Escape') return quit();
+  if (e.key === 'Escape') { if (s.game !== 'exam' || s.over) return quit(); e.preventDefault(); return examLeave(); }
+  if (s.game === 'exam') return examKey(e);
   if (s.game) { if (s.game !== 'match') { const i = '123abc'.indexOf(e.key.toLowerCase()); if (i >= 0) (s.game === 'boss' ? strike : dash)(i % 3); } return; }
   if (e.key === 'u') return undo();
   if (!s.queue.length) return;
