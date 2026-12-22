@@ -4,106 +4,193 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Index Card Box</title>
-<meta name="theme-color" content="#2457c5">
+<meta name="theme-color" content="#e8ecf1">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cards">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap">
+<script>
+// Set the theme before the page paints.
+(() => {
+  const mq = matchMedia('(prefers-color-scheme: dark)');
+  window.applyTheme = () => {
+    let t = 'auto'; try { t = localStorage.getItem('theme') || 'auto'; } catch {}
+    const dark = t === 'dark' || (t === 'auto' && mq.matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    document.querySelector('meta[name=theme-color]').content = dark ? '#12171e' : '#e8ecf1';
+  };
+  mq.addEventListener('change', applyTheme); applyTheme();
+})();
+</script>
 <style>
+/* A box of index cards: ruled cards with a red header line, filed behind coloured divider tabs. */
 :root{
-  --bg:#e9eef2; --surface:#f8fafb; --card:#ffffff; --fg:#17212b; --muted:#5b6b78;
-  --line:#c9d6e0; --rule:#b7cde0; --margin:#e0626b; --accent:#2457c5; --accent-fg:#fff;
-  --again:#c8404c; --good:#2457c5; --easy:#1f8a5b; --shadow:0 1px 2px rgba(20,40,60,.08),0 8px 24px rgba(20,40,60,.08);
-  --f-display:"Bricolage Grotesque",system-ui,sans-serif;
-  --f-body:"Atkinson Hyperlegible",system-ui,sans-serif;
-  --f-mono:"JetBrains Mono",ui-monospace,monospace;
-  color-scheme:light;
+  --desk:#e8ecf1; --card:#fff; --ink:#18222e; --soft:#566474; --edge:#cdd6e0; --rule:#cfe0f0; --red:#d9525c;
+  --blue:#2350c0; --on-blue:#fff; --code:#eaf0f8;
+  --again:#bd3440; --hard:#96600a; --good:#2350c0; --easy:#1b7a4e;
+  --again-bg:#fbe9ea; --hard-bg:#fbf0da; --good-bg:#e6edfb; --easy-bg:#e0f3e9;
+  --lift:0 1px 2px rgba(24,40,60,.10),0 6px 18px rgba(24,40,60,.09);
+  --sans:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif;
+  --mono:"Atkinson Hyperlegible Mono",ui-monospace,Menlo,Consolas,monospace;
+  --line:34px; color-scheme:light;
 }
-@media (prefers-color-scheme:dark){:root{
-  --bg:#10161c; --surface:#18212a; --card:#1d2732; --fg:#e6edf3; --muted:#93a4b3;
-  --line:#2c3a47; --rule:#2a3e52; --margin:#d4646d; --accent:#7aa2ff; --accent-fg:#0b1422;
-  --again:#ef7781; --good:#7aa2ff; --easy:#5fcf9a; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.3); color-scheme:dark}}
+:root[data-theme=dark]{
+  --desk:#12171e; --card:#1d2530; --ink:#e7edf4; --soft:#9babbc; --edge:#334050; --rule:#2b3a4c; --red:#d8636c;
+  --blue:#8fb0ff; --on-blue:#0d1626; --code:#2a3646;
+  --again:#ff9098; --hard:#efbd63; --good:#8fb0ff; --easy:#6fd3a2;
+  --again-bg:#3a2329; --hard-bg:#372d1b; --good-bg:#22304c; --easy-bg:#1d3a2e;
+  --lift:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3); color-scheme:dark;
+}
 *{box-sizing:border-box}
-html,body{min-height:100%}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.5;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-.wrap{max-width:720px;margin:0 auto;padding-block:20px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
-h1,h2{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
-h1{font-size:1.75rem}
-h2{font-size:1.25rem}
-.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.top .grow{flex:1;min-width:0}
-.eyebrow{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-button{font:inherit;font-weight:700;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:10px;padding:10px 14px;cursor:pointer;min-height:44px}
-button:hover{border-color:var(--accent)}
-button:focus-visible,input:focus-visible,textarea:focus-visible,.flip:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
-button.ghost{background:transparent;border-color:transparent;color:var(--muted)}
-button.danger{color:var(--again)}
-button:disabled{opacity:.5;cursor:default}
-input,textarea{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
-textarea{resize:vertical;min-height:72px}
-label{font-weight:700;font-size:.9rem;display:flex;flex-direction:column;gap:6px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.row > .grow{flex:1;min-width:0}
-.status{font-size:.9rem;color:var(--muted)}
-.status.err{color:var(--again)}
-.status.ok{color:var(--easy)}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
-.decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
-.deck{position:relative;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px 16px 14px 26px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px;min-height:120px;font-weight:400}
-.deck::before{content:"";position:absolute;left:14px;top:0;bottom:0;width:2px;background:var(--margin);opacity:.7}
-.deck .name{font-family:var(--f-display);font-weight:700;font-size:1.15rem;overflow-wrap:anywhere}
-.deck .meta{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
-.pill{display:inline-block;font-family:var(--f-mono);font-size:.75rem;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-weight:600}
-.pill.zero{background:transparent;color:var(--muted);border:1px solid var(--line)}
-.cards{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
-.citem{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;padding:12px 14px;border-top:1px solid var(--line);align-items:start}
-.citem:first-child{border-top:0}
-.citem > div{min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
-.citem .b{color:var(--muted)}
-.citem .box{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);white-space:nowrap}
-@media (max-width:520px){.citem{grid-template-columns:1fr auto}.citem .b{grid-column:1/2}}
-.empty{padding:28px 16px;text-align:center;color:var(--muted);display:flex;flex-direction:column;gap:8px;align-items:center}
-.stage{perspective:1400px}
-.flip{position:relative;width:100%;aspect-ratio:5/3;max-width:100%;min-height:240px;cursor:pointer;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.2,.7,.2,1);border-radius:8px}
+[hidden]{display:none!important}
+body{margin:0;background:var(--desk);color:var(--ink);font:400 17px/1.5 var(--sans);-webkit-text-size-adjust:100%}
+#app{max-width:900px;margin:0 auto;padding-block:calc(16px + env(safe-area-inset-top,0px)) calc(56px + env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-weight:800;letter-spacing:-.015em;line-height:1.2;text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:1.9rem} h2{font-size:1.3rem} h3{font-size:1.08rem}
+.soft{color:var(--soft)} .small{font-size:.9rem} .num{font-variant-numeric:tabular-nums}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap} .grow{flex:1;min-width:0}
+button,.file{font:600 1rem/1.2 var(--sans);color:var(--ink);background:var(--card);border:1px solid var(--edge);border-radius:8px;min-height:44px;padding:10px 16px;cursor:pointer;touch-action:manipulation}
+button{transition:transform .1s,background-color .15s,border-color .15s} button:active:not(:disabled){transform:scale(.975)}
+@media(hover:hover){button:hover{border-color:var(--soft)} .deck:hover .body{border-color:var(--tab);transform:translateY(-2px)} .item:hover{background:var(--code)!important}}
+button.main{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
+button.main:hover{filter:brightness(1.08)}
+button.bare{background:none;border-color:transparent;color:var(--soft);padding-inline:10px} button.bare:hover{color:var(--ink)}
+button.bad{color:var(--again)}
+button:disabled{opacity:.45;cursor:default}
+button svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.icon{padding:10px;min-width:44px;display:grid;place-items:center}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input[type=text],input[type=number],input[type=search],textarea,select{font:400 1rem/1.5 var(--sans);color:var(--ink);background:var(--card);border:1px solid var(--edge);border-radius:8px;padding:10px 12px;width:100%;min-height:44px}
+textarea{resize:vertical} ::placeholder{color:var(--soft);opacity:.85}
+label.f{display:grid;gap:6px;font-weight:600;font-size:.95rem}
+label.check{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer} label.check input{width:20px;height:20px;accent-color:var(--blue)}
+.seg{display:inline-flex;border:1px solid var(--edge);border-radius:8px;background:var(--card);padding:3px;gap:2px}
+.seg button{border:0;background:none;min-height:38px;padding:6px 13px;color:var(--soft);border-radius:6px}
+.seg button[aria-pressed=true]{background:var(--good-bg);color:var(--good)}
+code{font-family:var(--mono);font-size:.9em;background:var(--code);border-radius:4px;padding:.08em .28em;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+code.block{display:block;white-space:pre-wrap;padding:0 .5em}
+.notice{border:1px solid var(--again);color:var(--again);background:var(--again-bg);border-radius:8px;padding:12px 14px}
+
+/* today */
+.today{position:relative;background:var(--card);border:1px solid var(--edge);border-radius:6px;box-shadow:var(--lift);margin-top:12px}
+.today::before,.today::after{content:"";position:absolute;z-index:-1;background:var(--card);border:1px solid var(--edge);border-radius:6px;height:40px}
+.today::before{inset:-6px 8px auto} .today::after{inset:-12px 18px auto;z-index:-2}
+#app{position:relative;z-index:0}
+.today .hd{border-bottom:2px solid var(--red);padding:12px 20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.today .bd{padding:20px;display:grid;gap:22px;grid-template-columns:minmax(0,1fr) auto;align-items:end}
+.today .big{font-size:2.5rem;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.today .main{font-size:1.1rem;min-height:52px;padding-inline:28px}
+.today .hd.tabbed{border-top:4px solid var(--tab);border-radius:6px 6px 0 0}
+/* the library date slip: one stamp for every day you study */
+.slip{display:grid;grid-template-columns:repeat(7,34px);gap:4px;font-size:.82rem;text-align:center;color:var(--soft)}
+.slip span{height:32px;display:grid;place-items:center;border-radius:50%} .slip .d{height:20px;font-size:.78rem}
+.slip .in{border:2px solid var(--blue);color:var(--blue);font-weight:600;rotate:var(--r)} .slip .goal{background:var(--red);border-color:var(--red);color:#fff}
+.slip .now{outline:2px dashed var(--soft);outline-offset:1px;color:var(--ink);font-weight:600} .slip .now.goal{color:#fff}
+.goalbar{height:12px;border-radius:6px;background:var(--code);overflow:hidden} .goalbar i{display:block;height:100%;background:var(--blue);border-radius:6px} .goalbar.full i{background:var(--red)}
+.dex{display:block;width:64px;height:72px;overflow:visible} .dex .eye{transform-origin:center;transform-box:fill-box;animation:blink 4.2s infinite} @keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.dex.hop{animation:hop .5s ease-out} @keyframes hop{0%{transform:translateY(26px)}45%{transform:translateY(-14px) rotate(-5deg)}100%{transform:none}} .dex.sag{animation:sag .5s} @keyframes sag{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+.perch{display:flex;justify-content:flex-end;align-items:flex-end;gap:12px;margin:-22px 26px -19px 0;position:relative;z-index:-3;min-height:72px} .perch p{background:var(--card);border:1px solid var(--edge);border-radius:12px 12px 2px 12px;padding:7px 13px;font-size:.95rem;margin-bottom:28px;line-height:1.35}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px} .tiles button{display:grid;gap:4px;text-align:left;padding:14px 16px;align-content:start} .tiles b{font-size:1.1rem} .tiles span{font-weight:400;font-size:.9rem;color:var(--soft)}
+.lvl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;width:100%} .lvl span{font-weight:400}
+.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:22px 12px;list-style:none;margin:0;padding:0} .stamps li{display:grid;gap:8px;justify-items:center;text-align:center;font-size:.88rem;line-height:1.35;align-content:start}
+.ink{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;align-content:center;color:var(--red);border:3px solid;box-shadow:inset 0 0 0 4px var(--desk),inset 0 0 0 5px currentColor;font-weight:800;font-size:1.5rem;line-height:1;rotate:-8deg} .ink small{font-size:.68rem;font-weight:600;margin-top:3px} li:nth-child(3n) .ink{rotate:6deg;color:var(--blue)} li:nth-child(3n+1) .ink{rotate:-3deg;color:var(--easy)}
+.stamps .off .ink{color:var(--edge)!important;border-style:dashed;box-shadow:none;rotate:0deg} .stamps .off{color:var(--soft)}
+#party{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden;display:grid;place-items:center} #party i{position:absolute;width:12px;height:16px;border-radius:2px}
+#party .slam{background:var(--card);color:var(--red);border:5px solid;border-radius:12px;padding:16px 28px;font-weight:800;font-size:1.9rem;line-height:1.15;text-align:center;rotate:-7deg;box-shadow:var(--lift)} #party .slam small{display:block;font-size:1rem;font-weight:600}
+@media(max-width:620px){.today .bd{grid-template-columns:minmax(0,1fr)}.slip{grid-template-columns:repeat(7,1fr);justify-items:center} .slip span{width:32px}.today .main{flex:1;padding-inline:14px} .today .row:has(> .main){align-items:stretch}}
+
+/* deck dividers */
+.decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px 16px;list-style:none;margin:0;padding:0}
+.decks li{min-width:0;position:relative} .decks .play{position:absolute;right:12px;top:42px;background:var(--good-bg);color:var(--good);border-color:transparent;min-height:40px;padding:8px 14px} .deck.can h3{padding-right:76px}
+.deck{--tab:var(--blue);display:flex;flex-direction:column;width:100%;height:100%;padding:0;border:0;background:none;text-align:left;font-weight:400}
+.deck .tab{align-self:flex-start;background:var(--tab);color:#fff;font-size:.85rem;font-weight:600;padding:5px 14px 4px;border-radius:7px 7px 0 0;margin-left:12px}
+.deck .body{transition:transform .15s,border-color .15s;flex:1;display:grid;gap:12px;align-content:space-between;background:var(--card);border:1px solid var(--edge);border-top:3px solid var(--tab);border-radius:6px;padding:14px 16px;box-shadow:var(--lift);min-height:104px}
+.mix{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--code)} .mix i{display:block}
+.mix .k{background:var(--easy)} .mix .l{background:#d99a2b}
+.key{display:flex;gap:4px 16px;flex-wrap:wrap;font-size:.9rem;color:var(--soft)} .key b{color:var(--ink)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--edge)} .dot.k{background:var(--easy)} .dot.l{background:#d99a2b}
+
+/* deck page */
+.list{background:var(--card);border:1px solid var(--edge);border-radius:6px;list-style:none;margin:0;padding:0;overflow:hidden}
+.list li + li{border-top:1px solid var(--edge)}
+.item{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 92px;gap:4px 20px;width:100%;border:0;border-radius:0;text-align:left;font-weight:400;line-height:1.45;padding:12px 16px;white-space:pre-wrap;overflow-wrap:anywhere;background:none}
+.item:focus-visible{outline-offset:-3px}
+.item .q{font-weight:600} .item .w{text-align:right;font-size:.88rem;color:var(--soft)}
+@media(max-width:620px){.item{grid-template-columns:minmax(0,1fr)}.item .w{text-align:left}}
+.blank{border:2px dashed var(--edge);border-radius:8px;padding:32px 20px;display:grid;gap:12px;justify-items:center;text-align:center}
+
+/* study */
+body.studying{overflow:hidden}
+body.studying #app{height:100vh;height:100dvh;max-width:760px;padding-block:calc(10px + env(safe-area-inset-top,0px)) calc(14px + env(safe-area-inset-bottom,0px));grid-template-rows:auto minmax(0,1fr) auto;gap:14px}
+.bar{display:flex;align-items:center;gap:6px} .prog{flex:1;height:8px;background:var(--edge);border-radius:4px;overflow:hidden} .prog i{display:block;height:100%;background:var(--blue);transition:width .25s}
+.stage{perspective:1600px;min-height:0;display:grid;align-items:center}
+.flip{position:relative;height:100%;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.3,.7,.2,1);touch-action:pan-y;cursor:pointer}
 .flip.on{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border-radius:8px;box-shadow:var(--shadow);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:28px 24px 28px 44px;overflow:auto;
-  background-image:repeating-linear-gradient(to bottom,transparent 0 31px,var(--rule) 31px 32px);background-position:0 46px}
-.face::before{content:"";position:absolute;left:28px;top:0;bottom:0;width:2px;background:var(--margin);opacity:.75}
-.face.back{transform:rotateY(180deg)}
-.face .txt{font-size:clamp(1.2rem,3.6vw,1.9rem);line-height:1.35;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;max-height:100%;background:var(--card);padding:2px 6px;border-radius:4px}
-.face .tag{position:absolute;top:10px;right:14px;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.grade{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.grade button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px}
-.grade small{font-family:var(--f-mono);font-weight:400;font-size:.72rem;color:var(--muted)}
-.grade .g0{border-color:var(--again);color:var(--again)}
-.grade .g1{border-color:var(--good);color:var(--good)}
-.grade .g2{border-color:var(--easy);color:var(--easy)}
-.progress{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
-.progress > i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
-.kbd{font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
-.signin{align-items:flex-start}
-.foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:.85rem}
-.foot .grow{flex:1;min-width:0;overflow-wrap:anywhere}
-@media (prefers-reduced-motion:reduce){.flip{transition:none}}
-@media (hover:none){.kbd{display:none}}
+.pile{position:relative;height:100%;max-height:min(400px,calc(130px + 62vw));margin-top:14px} .pile.tall{max-height:560px}
+.holder{position:relative;height:100%;touch-action:pan-y}
+.under{position:absolute;inset:auto 10px -6px;height:40px;background:var(--card);border:1px solid var(--edge);border-radius:8px} .under + .under{inset:auto 20px -12px;z-index:-1}
+.stamp{position:absolute;top:50%;z-index:2;translate:0 -50%;font-weight:800;font-size:1.5rem;padding:10px 18px;border-radius:8px;border:3px solid;opacity:0;pointer-events:none}
+.stamp.y{left:16px;color:var(--easy);background:var(--easy-bg);rotate:-6deg} .stamp.n{right:16px;color:var(--again);background:var(--again-bg);rotate:6deg} .stamp.set{scale:1.12}
+.face{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--edge);border-radius:8px;box-shadow:var(--lift);backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.face.b{transform:rotateY(180deg)}
+.face .hd{border-bottom:2px solid var(--red);padding:12px 20px 10px;color:var(--soft);font-size:.95rem;line-height:1.35;max-height:5.4em;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;flex:none}
+/* text sits on the ruled lines because both use --line */
+.face .tx{flex:1;min-height:0;overflow:auto;padding:0 20px var(--line);font-size:1.4rem;line-height:var(--line);white-space:pre-wrap;overflow-wrap:anywhere;
+  background:repeating-linear-gradient(transparent 0 calc(var(--line) - 1px),var(--rule) calc(var(--line) - 1px) var(--line)) local}
+.face.f .tx{font-weight:600}
+.face .tx.brief{font-size:1.95rem;--line:46px;line-height:46px}
+.face .hd{border-top:4px solid var(--tab)}
+.face .tx.long{font-size:1.12rem;--line:30px}
+.face .yours{flex:none;border-top:1px solid var(--edge);padding:10px 20px;font-size:.98rem;overflow-wrap:anywhere;max-height:30%;overflow:auto}
+.controls{min-height:76px;display:grid;gap:10px;align-content:end}
+.grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.grades button{display:grid;gap:3px;justify-items:center;padding:11px 4px;min-height:62px;border-color:transparent}
+.grades small{font-weight:400;font-size:.86rem}
+.g0{background:var(--again-bg);color:var(--again)}.g1{background:var(--hard-bg);color:var(--hard)}.g2{background:var(--good-bg);color:var(--good)}.g3{background:var(--easy-bg);color:var(--easy)}
+.grades .pick{border:2px solid currentColor}
+.wide{width:100%;min-height:58px;font-size:1.08rem}
+.opts{display:grid;grid-auto-rows:max-content;gap:8px;max-height:46dvh;overflow:auto;padding:3px}
+.opts button{text-align:left;font-weight:400;line-height:1.4;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;opacity:1}
+.opts .yes{background:var(--easy-bg);border:2px solid var(--easy)} .opts .no{background:var(--again-bg);border:2px solid var(--again)}
+.hint{text-align:center;color:var(--soft);font-size:.88rem} @media(hover:none){.keys{display:none}}
+@media(hover:hover){.touch{display:none}}
+.ticks{display:flex;flex-wrap:wrap;gap:5px} .ticks i{width:16px;height:16px;border-radius:4px;background:var(--easy)} .ticks i.x{background:var(--again)}
+@media(max-width:560px){dialog[open]{margin:auto 0 0;width:100vw;max-width:none;border-radius:16px 16px 0 0;border-width:1px 0 0;padding:22px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))} dialog[open]{animation:up .22s ease-out} .score{display:grid!important;grid-template-columns:repeat(3,auto);gap:14px!important;justify-content:start} .score span{font-size:.88rem;line-height:1.3;display:block}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sw{display:flex;gap:10px;flex-wrap:wrap} .sw input{appearance:none;-webkit-appearance:none;width:40px;height:40px;margin:0;border-radius:8px;background:var(--c);cursor:pointer;border:3px solid var(--desk)} .sw input:checked{box-shadow:0 0 0 3px var(--ink)}
+.ghost{background:var(--card);border-radius:6px;animation:pulse 1.2s infinite alternate} @keyframes pulse{to{opacity:.45}}
+/* games and reactions */
+.above{position:absolute;bottom:calc(100% - 15px);left:16px;right:20px;display:flex;justify-content:space-between;align-items:flex-end;z-index:-2;pointer-events:none} .combo{margin-bottom:24px;font-weight:800;font-size:1.2rem;color:var(--blue)} .combo.hot{color:var(--red);font-size:1.5rem} .pop{animation:pop .3s ease-out} @keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}}
+.clock{font-weight:800;font-size:1.25rem;min-width:58px;text-align:right}
+.pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);grid-auto-flow:row;gap:8px;height:100%;max-height:640px;align-self:center}
+.pairs button{padding:6px 10px;font-weight:400;font-size:.98rem;line-height:1.3;overflow:auto;overflow-wrap:anywhere;min-height:0;transition:opacity .25s,transform .25s,background-color .1s} .pairs .q{font-weight:600}
+.pairs .sel{background:var(--good-bg);border:2px solid var(--blue)} .pairs .ok{background:var(--easy-bg);opacity:0;transform:scale(.85);pointer-events:none} .pairs .no{background:var(--again-bg);border-color:var(--again);animation:shake .3s} @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.ask{align-self:end;background:var(--card);border:1px solid var(--edge);border-top:4px solid var(--red);border-radius:8px;box-shadow:var(--lift);padding:24px 20px;font-size:1.35rem;font-weight:600;line-height:1.4;max-height:100%;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap}
+body.studying .done{align-self:start;overflow:auto;max-height:100%;display:grid;gap:20px;padding:12px 3px}
+.score{display:flex;gap:28px;flex-wrap:wrap} .score b{display:block;font-size:2.2rem;line-height:1.1;letter-spacing:-.02em}
+
+dialog{border:1px solid var(--edge);border-radius:10px;background:var(--desk);color:var(--ink);padding:20px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,16,24,.5)} dialog form{display:grid;gap:16px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--desk);border-radius:8px;padding:10px 16px;display:flex;gap:14px;align-items:center;max-width:calc(100vw - 32px);width:max-content;z-index:20;box-shadow:var(--lift)}
+#toast button{background:none;border:0;color:inherit;text-decoration:underline;min-height:32px;padding:4px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap" id="app">
-  <div class="top"><div class="grow"><div class="eyebrow">Index Card Box</div><h1>Your decks</h1></div></div>
-  <div class="panel"><div class="status">Loading…</div></div>
-</div>
-<input type="file" id="importFile" accept="application/json,.json" hidden>
+<main id="app"><p class="soft">Opening your card box…</p></main>
+<dialog id="dlg"></dialog>
+<div id="party" aria-live="polite"></div>
+<div id="toast" role="status" hidden></div>
+<input type="file" id="file" accept=".json,.txt,.csv,.tsv,application/json,text/plain" hidden>
 
 <script type="module">
-/* ============================================================
-   PASTE YOUR FIREBASE SETTINGS HERE (from Firebase console →
-   Project settings → Your apps → Web app → "SDK setup and configuration")
-   ============================================================ */
+/* ===== Your Firebase settings ===== */
 const firebaseConfig = {
   apiKey: "AIzaSyDiins3FvflsTEcVhj7mY7k00E_qg9Kk7s",
   authDomain: "flashcard-ffc52.firebaseapp.com",
@@ -112,374 +199,525 @@ const firebaseConfig = {
   messagingSenderId: "509215198324",
   appId: "1:509215198324:web:dee273a0dddf3a25a81521"
 };
-/* ============================================================ */
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, query, orderBy,
-  onSnapshot, addDoc, updateDoc, writeBatch }
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc,
+  onSnapshot, setDoc, updateDoc, writeBatch, increment, deleteField }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const app = document.getElementById('app');
-const DAY = 864e5;
-const INTERVALS = [0, 1, 3, 7, 16, 35, 90]; // days per box (Leitner-style)
-const MAXBOX = INTERVALS.length - 1;
-
-let auth, fs, user = null;
-let decks = [], cards = [];
-let loaded = {decks:false, cards:false};
-let unsubs = [];
-let view = {name:'home'};
-let editing = null, confirmDel = null, session = null;
-let msg = '', okMsg = '';
-
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ---------- small helpers ---------- */
+const $ = s => document.querySelector(s);
+const app = $('#app'), dlg = $('#dlg');
+const H = 36e5, MIN = 6e4, DAY = 24 * H;
 const now = () => Date.now();
-const deckCards = id => cards.filter(c => c.deckId === id);
-const dueCards = id => deckCards(id).filter(c => (c.due || 0) <= now());
-const fmtDue = t => {
-  const d = (t || 0) - now();
-  if (d <= 0) return 'due now';
-  if (d < 36e5) return 'in ' + Math.ceil(d / 6e4) + ' min';
-  if (d < DAY) return 'in ' + Math.round(d / 36e5) + ' h';
-  return 'in ' + Math.round(d / DAY) + ' d';
-};
-const decksCol = () => collection(fs, 'users', user.uid, 'decks');
-const cardsCol = () => collection(fs, 'users', user.uid, 'cards');
-const cardRef = id => doc(fs, 'users', user.uid, 'cards', id);
-const deckRef = id => doc(fs, 'users', user.uid, 'decks', id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pref = { get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svg = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const I = { back: svg('<path d="M15 5l-7 7 7 7"/>'), close: svg('<path d="M6 6l12 12M18 6L6 18"/>'), undo: svg('<path d="M9 7L4 12l5 5M4 12h10a6 6 0 010 12" transform="translate(0 -3)"/>'),
+  edit: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/>'), on: svg('<path d="M4 9.5v5h4l5 4v-13l-5 4zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/>'), off: svg('<path d="M4 9.5v5h4l5 4v-13l-5 4zM17 9.5l5 5M22 9.5l-5 5"/>'), gear: svg('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>') };
 
-function fail(e){
-  console.error(e);
-  if (e && e.code === 'permission-denied') msg = 'This Google account is not allowed to use this card box. Sign out and sign in with your own account.';
-  else if (e && e.code === 'resource-exhausted') msg = 'The free daily limit was reached. Try again tomorrow.';
-  else msg = 'Could not save just now: ' + (e?.message || 'unknown error');
-  render();
+// Card text: `backticks` mark code; without any, things that look like code are styled automatically.
+const CODEISH = /https?:\/\/\S+|(?:[A-Za-z_]\w*\.)*[A-Za-z_]\w*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)|[A-Za-z]\w*_\w+|[A-Za-z]\w{2,}(?:\.[A-Za-z_]\w{2,})+/g;
+function text(s) {
+  s = String(s ?? '');
+  if (s.includes('`')) return s.split(/(```[\s\S]+?```|`[^`]+`)/).map(p =>
+    /^```[\s\S]+```$/.test(p) ? `<code class="block">${esc(p.slice(3, -3).replace(/^\w*\n/, '').trimEnd())}</code>` : /^`[^`]+`$/.test(p) ? `<code>${esc(p.slice(1, -1))}</code>` : esc(p)).join('');
+  let out = '', at = 0;
+  for (const m of s.matchAll(CODEISH)) {
+    const t = m[0], k = t.indexOf('(');
+    const plain = !t.startsWith('http') && k > 0 && !/[._]/.test(t.slice(0, k)) && !/^\(\)$|["',=]/.test(t.slice(k));
+    out += esc(s.slice(at, m.index)) + (plain ? esc(t) : `<code>${esc(t)}</code>`); at = m.index + t.length;
+  }
+  return out + esc(s.slice(at));
 }
 
-/* ---------- start-up ---------- */
-if (firebaseConfig.apiKey === 'PASTE_HERE') {
-  app.innerHTML = head('Almost there') + `<div class="panel"><div class="status err">The Firebase settings haven't been added yet. Open <b>index.html</b>, find "PASTE YOUR FIREBASE SETTINGS HERE" near the bottom, and fill them in.</div></div>`;
-} else {
-  const fb = initializeApp(firebaseConfig);
-  auth = getAuth(fb);
-  fs = initializeFirestore(fb, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
-  getRedirectResult(auth).catch(e => { msg = 'Sign-in failed: ' + e.message; render(); });
-  onAuthStateChanged(auth, u => {
-    unsubs.forEach(f => f()); unsubs = [];
-    decks = []; cards = []; loaded = {decks:false, cards:false};
-    user = u; view = {name:'home'}; session = null; editing = null;
-    if (u) listen();
-    render();
+/* ---------- data ---------- */
+let auth, fs, user = null, booted = false, unsubs = [];
+let decks = [], cards = [], meta = {}, got = {}, problem = '';
+const path = (...p) => doc(fs, 'users', user.uid, ...p);
+const freshId = kind => doc(collection(fs, 'users', user.uid, kind)).id;
+const deckOf = id => decks.find(d => d.id === id), cardOf = id => cards.find(c => c.id === id);
+const inDeck = id => id ? cards.filter(c => c.deckId === id) : cards.filter(c => deckOf(c.deckId));
+
+// Writes are not awaited: Firestore applies them on this device at once and syncs when it can, so this works offline.
+const save = p => p.catch(e => {
+  console.error(e);
+  problem = e.code === 'permission-denied' ? 'This Google account is not allowed to use this card box. Sign out, then sign in with your own account.'
+    : e.code === 'resource-exhausted' ? "Today's free Firebase limit is used up. Changes will save again tomorrow." : 'A change could not be saved: ' + e.message;
+  session ? toast(problem) : render();
+});
+function writeAll(ops) { // ops: [ref, data | null]
+  const jobs = [];
+  for (let i = 0; i < ops.length; i += 400) { const b = writeBatch(fs); for (const [r, d] of ops.slice(i, i + 400)) d ? b.set(r, d) : b.delete(r); jobs.push(b.commit()); }
+  return save(Promise.all(jobs));
+}
+const strip = ({ id, ...r }) => r;
+
+const fb = initializeApp(firebaseConfig);
+auth = getAuth(fb);
+fs = initializeFirestore(fb, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+getRedirectResult(auth).catch(e => { problem = 'Sign-in failed: ' + e.message; render(); });
+onAuthStateChanged(auth, u => {
+  unsubs.forEach(f => f()); unsubs = []; decks = []; cards = []; meta = {}; got = {}; session = null; problem = '';
+  user = u; booted = true;
+  if (u) for (const kind of ['decks', 'cards', 'meta']) unsubs.push(onSnapshot(collection(fs, 'users', u.uid, kind), s => {
+    const rows = s.docs.map(d => ({ ...d.data(), id: d.id }));
+    if (kind === 'meta') meta = Object.fromEntries(rows.map(r => [r.id, r]));
+    else { rows.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)); kind === 'decks' ? decks = rows : cards = rows; }
+    got[kind] = true; if (!session) render();
+  }, e => save(Promise.reject(e))));
+  render();
+});
+async function signIn() {
+  const g = new GoogleAuthProvider();
+  try { await signInWithPopup(auth, g); }
+  catch (e) {
+    if (/popup-closed|cancelled-popup/.test(e.code)) return;
+    if (/popup-blocked|not-supported/.test(e.code)) return signInWithRedirect(auth, g).catch(e2 => { problem = 'Sign-in failed: ' + e2.message; render(); });
+    problem = 'Sign-in failed: ' + e.message; render();
+  }
+}
+
+/* ---------- scheduling ----------
+   Each card has an interval (days) and an ease (how fast the interval grows).
+   Cards from the first version only have a "box"; its interval is the starting point.
+   A study day starts at 4 am, so late-night sessions count for the day before. */
+const BOX = [0, 1, 3, 7, 16, 35, 90];
+const isNew = c => !c.reviewed && !(c.box > 0);
+const ivlOf = c => c.ivl ?? BOX[c.box || 0] ?? 0;
+const level = c => isNew(c) ? 'new' : ivlOf(c) >= 21 ? 'known' : 'learning';
+const isDue = c => !isNew(c) && (c.due || 0) <= now();
+const dayKey = (ago = 0) => { const d = new Date(now() - 4 * H); d.setDate(d.getDate() - ago); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const morning = days => { const d = new Date(now() - 4 * H); d.setHours(4, 0, 0, 0); d.setDate(d.getDate() + days); return d.getTime(); };
+function schedule(c, g) { // g: 0 again, 1 hard, 2 good, 3 easy
+  const i = ivlOf(c); let ease = c.ease ?? 2.5, ivl, lapses = c.lapses || 0;
+  if (g === 0) { ivl = 0; if (i >= 1) { lapses++; ease -= .2; } }
+  else if (i < 1) ivl = [0, 0, 1, 3][g];
+  else {
+    const hard = Math.max(i + 1, Math.round(i * 1.2)), good = Math.max(hard + 1, Math.round(i * ease)), easy = Math.max(good + 1, Math.round(i * ease * 1.3));
+    ivl = Math.min(365, [0, hard, good, easy][g]); ease += [0, -.15, 0, .15][g];
+  }
+  ease = Math.min(3, Math.max(1.3, Math.round(ease * 100) / 100));
+  return { ivl, ease, lapses, box: BOX.filter(b => b <= ivl).length - 1, reviewed: now(), due: ivl ? morning(ivl) : now() + (g ? 10 : 1) * MIN };
+}
+const span = d => d < 1 ? 'soon' : d < 30 ? plural(d, 'day') : d < 360 ? plural(+(d / 30).toFixed(1), 'month') : '1 year';
+const dueText = c => isNew(c) ? 'New' : isDue(c) ? 'Due now' : c.due - now() < 12 * H && dayKey() === new Date(c.due - 4 * H).toLocaleDateString('sv') ? 'Later today' : 'In ' + span(Math.max(1, Math.round((c.due - now()) / DAY)));
+
+const perDay = () => meta.settings?.newPerDay ?? 15;
+const dayOf = k => meta.activity?.days?.[k] || {};
+const newLeft = () => Math.max(0, perDay() - (dayOf(dayKey()).n || 0));
+const answered = ago => dayOf(dayKey(ago)).r || 0, goal = () => meta.settings?.goal ?? 20;
+function streak() { // one missed day a week is a rest day and does not break the run
+  let n = 0, rest = -9;
+  for (let i = answered(0) ? 0 : 1; ; i++) { if (answered(i)) n++; else if (i - rest >= 7 && answered(i + 1)) rest = i; else return n; }
+}
+const allRight = () => Object.values(meta.activity?.days || {}).reduce((n, d) => n + (d.c || 0), 0);
+const floor = l => 5 * l * (l - 1), levelAt = c => { let l = 1; while (c >= floor(l + 1)) l++; return l; }; // 10 right answers for level 2, then 20 more, 30 more...
+const STAMPS = [ // id, big text, small text, what to do, test(extra facts about the session)
+  ['first', '1', 'card', 'Answer your first card', () => allRight() >= 1],
+  ['goal', 'Goal', 'met', 'Reach your daily goal', () => Object.values(meta.activity?.days || {}).some(d => d.r >= goal())],
+  ['d3', '3', 'days', 'Study 3 days in a row', () => streak() >= 3], ['d7', '7', 'days', 'Study 7 days in a row', () => streak() >= 7], ['d30', '30', 'days', 'Study 30 days in a row', () => streak() >= 30],
+  ['run', '15', 'in a row', 'Get 15 right in a row', x => x.top >= 15], ['clean', '100%', 'right', 'Finish 10 or more cards with none missed', x => x.clean],
+  ['r100', '100', 'right', 'Get 100 answers right', () => allRight() >= 100], ['r500', '500', 'right', 'Get 500 answers right', () => allRight() >= 500], ['r2000', '2000', 'right', 'Get 2000 answers right', () => allRight() >= 2000],
+  ['k10', '10', 'known', 'Get 10 cards to Known', () => cards.filter(c => level(c) === 'known').length >= 10], ['k100', '100', 'known', 'Get 100 cards to Known', () => cards.filter(c => level(c) === 'known').length >= 100],
+  ['match', '40s', 'match', 'Match 10 pairs in under 40 seconds', x => x.match < 40], ['sprint', '200', 'points', 'Score 200 in a Sprint', x => x.sprint >= 200]];
+const has = id => meta.play?.awards?.[id];
+function award(x = {}) { const got = STAMPS.filter(([id, , , , ok]) => !has(id) && ok(x)); if (got.length) save(setDoc(path('meta', 'play'), { awards: Object.fromEntries(got.map(g => [g[0], now()])) }, { merge: true })); return got; }
+const stamp = ([id, big, small, how], on) => `<li class="${on ? '' : 'off'}"><div class="ink" aria-hidden="true">${big}<small>${small}</small></div><span>${how}</span>${on ? '' : '<span class="small">Not yet</span>'}</li>`;
+
+let audio; const sound = () => pref.get('sound', '1') === '1';
+function play(notes, type = 'triangle', vol = .12) { // notes: [frequency, start, length]
+  if (!sound()) return;
+  try { audio ||= new AudioContext(); audio.resume(); for (const [f, at, len] of notes) { const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len); } } catch {}
+}
+const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24], hz = n => 440 * 2 ** (n / 12);
+const ding = combo => { const n = SCALE[Math.min(combo, SCALE.length) - 1] || 0; play([[hz(n), 0, .12], [hz(n + 7), .07, .2]]); navigator.vibrate?.(12); };
+const thud = () => { play([[196, 0, .16], [165, .09, .22]], 'sine', .14); navigator.vibrate?.([20, 40, 20]); };
+const fanfare = () => play([[523, 0, .15], [659, .1, .15], [784, .2, .15], [1047, .3, .45]]);
+function party(big, small) { // paper scraps, and optionally a rubber stamp
+  const p = $('#party'), run = {}; p.run = run; p.innerHTML = big ? `<div class="slam">${esc(big)}<small>${esc(small || '')}</small></div>` : ''; fanfare();
+  if (!calm) { p.querySelector('.slam')?.animate([{ transform: 'scale(2.6)', opacity: 0 }, { transform: 'scale(.94)', opacity: 1, offset: .6 }, { transform: 'none' }], { duration: 320, easing: 'ease-in' });
+    for (let i = 0; i < 46; i++) { const e = document.createElement('i'); e.style.cssText = `background:${['#fff', ...TABS][i % 7]};left:${Math.random() * 100}%;top:-20px`; p.append(e);
+      e.animate([{ transform: 'none' }, { transform: `translate(${Math.random() * 160 - 80}px,${innerHeight + 60}px) rotate(${Math.random() * 1200 - 600}deg)` }], { duration: 1300 + Math.random() * 1100, delay: Math.random() * 350, easing: 'cubic-bezier(.2,.3,.6,1)', fill: 'both' }); } }
+  setTimeout(() => { if (p.run === run) p.innerHTML = ''; }, 2900);
+}
+function tally(d) { const was = answered(0); log(d); if (was < goal() && was + d.r >= goal()) { party('Goal met', `${goal()} cards today`); return true; } }
+
+// Dex, the index card. Moods: happy, cheer, oops, sleepy.
+function dex(mood = 'happy', move = '') {
+  const eye = x => mood === 'cheer' ? `<path d="M${x - 5} 35q5-8 10 0"/>` : mood === 'sleepy' ? `<path d="M${x - 5} 33q5 5 10 0"/>` : `<circle class="eye" cx="${x}" cy="33" r="3.6" fill="#18222e" stroke="none"/>`;
+  const mouth = { happy: 'M26 44q6 6 12 0', cheer: 'M24 42q8 13 16 0z', oops: 'M27 47q5-5 10 0', sleepy: 'M29 46h6' }[mood], arms = mood === 'cheer' ? 'M4 40l-9-14M60 40l9-14' : 'M4 44l-7 8M60 44l7 8';
+  return `<svg class="dex ${move}" viewBox="0 0 64 72" aria-hidden="true" fill="none" stroke="#18222e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${arms}" stroke="var(--soft)"/><rect x="4" y="4" width="56" height="70" rx="6" fill="#fff" stroke="#8fa1b5" stroke-width="2"/><path d="M5 17h54" stroke="#d9525c"/><path d="M5 55h54" stroke="#cfe0f0" stroke-width="1.5"/>${eye(22)}${eye(42)}<path d="${mouth}" ${mood === 'cheer' ? 'fill="#d9525c"' : ''}/></svg>`;
+}
+const tomorrow = id => inDeck(id).filter(c => !isNew(c) && (c.due || 0) < morning(2) && !isDue(c)).length;
+function plan(deckId, extra) { // today's reviews, with new cards mixed in evenly
+  const pool = inDeck(deckId), rev = shuffle(pool.filter(isDue)), fresh = pool.filter(isNew).slice(0, extra ?? newLeft());
+  const out = [], total = rev.length + fresh.length; let f = 0, r = 0;
+  for (let i = 0; i < total; i++) out.push(f < fresh.length && (r >= rev.length || (i + 1) * fresh.length / total >= f + 1) ? fresh[f++] : rev[r++]);
+  return { cards: out, rev: rev.length, fresh: fresh.length };
+}
+
+/* ---------- pages (the address after # is the page, so the phone's Back button works) ---------- */
+const go = h => { if (location.hash === h) render(); else location.hash = h; };
+addEventListener('hashchange', () => { if (dlg.open) dlg.close(); if (location.hash !== '#study') session = null; query = ''; filter = 'all'; render(); scrollTo(0, 0); if (!session && !calm) app.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'ease-out' }); });
+let query = '', filter = 'all', session = null;
+const mode = () => pref.get('mode', 'flip'), reversed = () => pref.get('reverse', '') === '1';
+
+function render() {
+  document.body.classList.toggle('studying', !!session);
+  if (!booted) return;
+  if (!user) return void (app.innerHTML = notice() + `<div class="today"><div class="hd"><b>Index Card Box</b></div><div class="bd"><div style="display:grid;gap:16px"><h1>Sign in to open your cards</h1>
+    <p class="soft">Your decks and progress are the same on your phone, laptop and PC.</p><div><button class="main" data-do="signin">Sign in with Google</button></div></div></div></div>`);
+  if (location.hash === '#study') { if (session) return; history.replaceState(null, '', location.pathname); }
+  if (!got.decks || !got.cards) return void (app.innerHTML = notice() + `<h1>Index Card Box</h1><div class="ghost" style="height:240px"></div><div class="decks"><div class="ghost" style="height:120px"></div><div class="ghost" style="height:120px"></div></div><p class="soft">Opening your card box…</p>` + (problem ? `<div><button data-do="signout">Sign out</button></div>` : ''));
+  const id = location.hash.startsWith('#deck/') ? decodeURIComponent(location.hash.slice(6)) : null;
+  const a = document.activeElement, keep = a?.id === 'search' ? [a.selectionStart, a.selectionEnd] : null;
+  id && deckOf(id) ? deckPage(deckOf(id)) : location.hash === '#stamps' ? stampPage() : home();
+  if (keep && $('#search')) { $('#search').focus(); $('#search').setSelectionRange(...keep); }
+}
+const notice = () => problem ? `<div class="notice" role="alert">${esc(problem)}</div>` : '';
+const modes = () => `<div class="seg" role="group" aria-label="How to study">${[['flip', 'Flip'], ['choice', 'Choices'], ['type', 'Type it']].map(([k, n]) => `<button data-do="mode" data-v="${k}" aria-pressed="${mode() === k}">${n}</button>`).join('')}</div>`;
+const TABS = ['#b8414b', '#99610f', '#2f7a4d', '#1c7482', '#3a5fb5', '#8a4a94'];
+const tabColour = d => TABS[d?.color] || TABS[[...(d?.id || '')].reduce((n, c) => n * 31 + c.charCodeAt(0) >>> 0, 7) % TABS.length];
+function mix(list) {
+  const n = { new: 0, learning: 0, known: 0 }; list.forEach(c => n[level(c)]++); const pc = v => list.length ? v / list.length * 100 : 0;
+  return { n, bar: `<div class="mix" aria-hidden="true"><i class="k" style="width:${pc(n.known)}%"></i><i class="l" style="width:${pc(n.learning)}%"></i></div>` };
+}
+
+function home() {
+  const p = plan(), waiting = cards.filter(c => deckOf(c.deckId) && isNew(c)).length, s = streak(), done = answered(0), lv = levelAt(allRight()), mins = Math.max(1, Math.round(p.cards.length / 6));
+  const wd = (new Date(now() - 4 * H).getDay() + 6) % 7, slip = Array.from({ length: 28 }, (_, i) => { // four weeks, Monday first
+    const ago = 21 + wd - i, d = new Date(now() - 4 * H); d.setDate(d.getDate() - ago); const n = ago < 0 ? 0 : answered(ago);
+    return `<span class="${n ? 'in' : ''} ${n >= goal() ? 'goal' : ''} ${ago ? '' : 'now'}" style="--r:${(i * 37) % 23 - 11}deg;${ago < 0 ? 'opacity:.45' : ''}" title="${n ? plural(n, 'card') : ''}">${d.getDate()}</span>`; }).join('');
+  const line = done >= goal() ? 'Goal met. Anything more is a bonus.' : !p.cards.length ? (done ? 'All clear. Fancy a game?' : 'Nothing due today. Fancy a game?') : done ? `${goal() - done} more to today's goal.` : s > 1 ? `Day ${s + 1} starts with one card.` : 'Got a minute? Just do five.';
+  const mood = done >= goal() ? 'cheer' : !p.cards.length && !done ? 'sleepy' : 'happy';
+  let h = notice() + `<div class="row"><h1 class="grow">Index Card Box</h1><button class="bare icon" data-do="settings" aria-label="Settings">${I.gear}</button></div>`;
+  if (cards.length) h += `<section><div class="perch"><p>${line}</p>${dex(mood)}</div><div class="today"><div class="hd small soft"><span>${s ? `${plural(s, 'day')} in a row` : 'No streak yet'}</span><span class="num">${done} of ${goal()} today</span></div>
+    <div class="bd"><div style="display:grid;gap:16px"><div class="goalbar ${done >= goal() ? 'full' : ''}" role="progressbar" aria-label="Daily goal" aria-valuemin="0" aria-valuemax="${goal()}" aria-valuenow="${Math.min(done, goal())}"><i style="width:${Math.min(100, done / goal() * 100)}%"></i></div>
+      ${p.cards.length ? `<div><p class="big num">${plural(p.cards.length, 'card')}</p><p class="soft">${[p.rev && `${p.rev} to review`, p.fresh && `${p.fresh} new`].filter(Boolean).join(', ')}. About ${plural(mins, 'minute')}.</p></div>
+        <div class="row">${modes()}</div><div class="row"><button class="main" data-do="study">Start studying</button>${p.cards.length > 5 ? '<button data-do="five" style="min-height:52px">Just 5 cards</button>' : ''}</div>`
+      : `<div><p class="big">Done for today</p><p class="soft">${waiting ? `${waiting} new cards are waiting for the next few days.` : nextDue()}${tomorrow() ? ` ${plural(tomorrow(), 'review')} tomorrow.` : ''}</p></div>${waiting ? `<div><button data-do="more">Learn 10 more now</button></div>` : ''}`}
+    </div><div class="slip num" role="img" aria-label="Days studied in the last four weeks: ${Array.from({ length: 22 + wd }, (_, i) => answered(i)).filter(Boolean).length}">${[...'MTWTFSS'].map(x => `<span class="d">${x}</span>`).join('')}${slip}</div></div></div></section>
+    <button class="lvl" data-do="stamps"><b>Level ${lv}</b><div class="goalbar"><i style="width:${(allRight() - floor(lv)) / (lv * 10) * 100}%"></i></div><span class="small soft num">${plural(Object.keys(meta.play?.awards || {}).length, 'stamp')}</span></button>${games()}`;
+  h += `<div class="row"><h2 class="grow">Decks</h2><button data-do="import">Import file</button><button data-do="newdeck">New deck</button></div>`;
+  h += decks.length ? `<ul class="decks">${decks.map(d => {
+    const l = inDeck(d.id), m = mix(l), due = l.filter(isDue).length, can = plan(d.id).cards.length;
+    return `<li><button class="deck ${can ? 'can' : ''}" style="--tab:${tabColour(d)}" data-do="open" data-id="${esc(d.id)}"><span class="tab num">${due ? due + ' to review' : m.n.new ? m.n.new + ' new' : l.length ? 'Up to date' : 'Empty'}</span>
+      <span class="body"><h3>${esc(d.name)}</h3><span style="display:grid;gap:8px"><span class="small soft num">${plural(l.length, 'card')}${l.length ? `, ${m.n.known} known` : ''}</span>${m.bar}</span></span></button>${can ? `<button class="play" data-do="study" data-id="${esc(d.id)}" aria-label="Study ${esc(d.name)}">Study</button>` : ''}</li>`; }).join('')}</ul>`
+    : `<div class="blank"><h3>No decks yet</h3><p class="soft">Make a deck, then add cards one at a time or paste a whole list.</p><button class="main" data-do="newdeck">New deck</button></div>`;
+  app.innerHTML = h;
+}
+function games(id) {
+  const n = inDeck(id).length, k = id || 'all', b = meta.play?.best || {}; if (n < 5) return '';
+  return `<section style="display:grid;gap:12px"><h2>Play</h2><div class="tiles"><button data-do="match" data-id="${esc(id || '')}"><b>Match</b><span>Pair them up, fast.</span><span class="num">${b.match?.[k] ? `Best: ${b.match[k]}s` : 'No best time yet'}</span></button>
+    <button data-do="sprint" data-id="${esc(id || '')}"><b>Sprint</b><span>60 seconds of quick picks.</span><span class="num">${b.sprint?.[k] ? `Best: ${b.sprint[k]} points` : 'No high score yet'}</span></button></div></section>`;
+}
+function stampPage() {
+  const c = allRight(), l = levelAt(c), n = STAMPS.filter(x => has(x[0])).length;
+  app.innerHTML = notice() + `<div class="row"><button class="bare icon" data-do="home" aria-label="Main page">${I.back}</button><h1 class="grow">Your progress</h1></div>
+    <section class="today"><div class="hd small soft"><span class="num">${plural(c, 'right answer')} so far</span><span class="num">${plural(streak(), 'day')} in a row</span></div><div class="bd" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><div style="display:grid;gap:12px"><p class="big">Level ${l}</p><div class="goalbar"><i style="width:${(c - floor(l)) / (l * 10) * 100}%"></i></div><p class="soft num">${floor(l + 1) - c} more right to reach level ${l + 1}</p></div>${dex('cheer')}</div></section>
+    <h2 class="num">Stamps, ${n} of ${STAMPS.length}</h2><ul class="stamps">${STAMPS.map(x => stamp(x, has(x[0]))).join('')}</ul><p class="small soft">You can miss one day a week without losing your run.</p>`;
+}
+function nextDue() { const n = cards.filter(c => !isNew(c)).map(c => c.due || 0).sort((a, b) => a - b)[0]; return n ? `Next review: ${new Date(n).toLocaleDateString('en', { weekday: 'long', month: 'long', day: 'numeric' })}.` : ''; }
+
+function deckPage(d) {
+  const l = inDeck(d.id), m = mix(l), p = plan(d.id), hard = tricky(d.id).length;
+  const q = query.trim().toLowerCase(), shown = l.filter(c => (filter === 'all' || level(c) === filter) && (!q || (c.front + '\n' + c.back).toLowerCase().includes(q)));
+  let h = notice() + `<div class="row"><button class="bare icon" data-do="home" aria-label="All decks">${I.back}</button><h1 class="grow">${esc(d.name)}</h1><button class="bare icon" data-do="deckopts" aria-label="Rename or delete deck">${I.edit}</button></div>`;
+  if (l.length) h += `<section class="today" style="--tab:${tabColour(d)}"><div class="hd tabbed"><div class="key num"><span><i class="dot k"></i><b>${m.n.known}</b> known</span><span><i class="dot l"></i><b>${m.n.learning}</b> learning</span><span><i class="dot"></i><b>${m.n.new}</b> new</span></div></div>
+    <div class="bd" style="grid-template-columns:minmax(0,1fr);gap:16px">${m.bar}
+      <div>${p.cards.length ? `<p class="big num">${plural(p.cards.length, 'card')}</p><p class="soft">${[p.rev && `${p.rev} to review`, p.fresh && `${p.fresh} new`].filter(Boolean).join(', ')}</p>` : `<p class="big">Done for today</p><p class="soft">${tomorrow(d.id) ? plural(tomorrow(d.id), 'review') + ' tomorrow.' : 'Nothing is due in this deck right now.'}</p>`}</div>
+      <div class="row">${modes()}<label class="check"><input type="checkbox" id="rev" ${reversed() ? 'checked' : ''}>Answer side first</label></div>
+      <div class="row">${p.cards.length ? `<button class="main" data-do="study" data-id="${esc(d.id)}">Start studying</button>` : m.n.new ? `<button class="main" data-do="more" data-id="${esc(d.id)}">Learn ${Math.min(10, m.n.new)} more now</button>` : ''}
+        <button data-do="practice" data-id="${esc(d.id)}">Practise all ${l.length}</button>${hard ? `<button data-do="tricky" data-id="${esc(d.id)}">Practise ${hard} tricky</button>` : ''}</div>
+      <p class="small soft">Practice is extra. It never changes when cards come back.</p></div></section>`;
+  h += games(d.id);
+  h += `<div class="row"><h2 class="grow">Cards</h2><button data-do="bulk">Paste a list</button><button data-do="newcard">Add card</button></div>`;
+  if (l.length) h += `<div class="row"><div class="grow" style="flex-basis:200px"><input type="search" id="search" placeholder="Search this deck" aria-label="Search this deck" value="${esc(query)}" autocomplete="off"></div>
+    <select id="filter" aria-label="Show" style="width:auto">${[['all', 'All cards'], ['new', 'New'], ['learning', 'Learning'], ['known', 'Known']].map(([k, n]) => `<option value="${k}" ${filter === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`;
+  h += !l.length ? `<div class="blank"><h3>This deck is empty</h3><p class="soft">Paste a list if you already have notes, or add cards one by one.</p><div class="row"><button class="main" data-do="bulk">Paste a list</button><button data-do="newcard">Add card</button></div></div>`
+    : shown.length ? `<ul class="list">${shown.map(c => `<li><button class="item" data-do="edit" data-id="${esc(c.id)}"><span class="q">${text(c.front)}</span><span>${text(c.back)}</span><span class="w num">${dueText(c)}</span></button></li>`).join('')}</ul>`
+    : `<p class="soft">No cards match. Try another word or show all cards.</p>`;
+  app.innerHTML = h;
+}
+
+/* ---------- studying ---------- */
+const tricky = id => inDeck(id).filter(c => (c.lapses || 0) >= 2 || (!isNew(c) && ivlOf(c) < 1));
+function begin(list, { deckId = null, practice = false } = {}) {
+  if (!list.length) return;
+  session = { deckId, practice, queue: list.map(c => c.id), mode: mode(), rev: reversed(), done: 0, right: 0, first: new Set(), missed: new Set(), hist: [], from: location.hash, combo: 0, top: 0, lvl: levelAt(allRight()), won: [] };
+  problem = ''; location.hash = '#study'; document.body.classList.add('studying'); face();
+}
+const Q = c => session.rev ? c.back : c.front, A = c => session.rev ? c.front : c.back;
+const norm = s => String(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+function close(a, b) { // is a typed answer near enough?
+  a = norm(a); b = norm(b); if (!a) return false; if (a === b) return true; if (b.length < 5 || Math.abs(a.length - b.length) > b.length * .2 || b.length > 400) return false;
+  let p = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const r = [i]; for (let j = 1; j <= b.length; j++) r[j] = Math.min(p[j] + 1, r[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); p = r; }
+  return p[b.length] / b.length <= .15;
+}
+function choices(c) { // wrong answers of a similar length, from the same deck first
+  const seen = new Set([norm(A(c))]), pick = l => shuffle(l.slice()).filter(x => { const k = norm(A(x)); return !seen.has(k) && seen.add(k); });
+  let w = pick(inDeck(c.deckId)); if (w.length < 3) w = w.concat(pick(cards));
+  const n = A(c).length; w.sort((x, y) => Math.abs(A(x).length - n) - Math.abs(A(y).length - n));
+  return w.length < 2 ? null : shuffle([c, ...shuffle(w.slice(0, 7)).slice(0, 3)]).map(A);
+}
+function face() { // show the card at the front of the queue
+  const s = session; while (s.queue.length && !cardOf(s.queue[0])) s.queue.shift();
+  const c = cardOf(s.queue[0]); if (!c) return finish();
+  s.flipped = false; s.picked = null; s.typed = null; s.guess = null; s.busy = false;
+  s.opts = s.mode === 'choice' ? choices(c) : null; s.kind = s.mode === 'choice' && !s.opts ? 'flip' : s.mode;
+  const long = t => t.length > 170 || t.split('\n').length > 6 ? ' long' : t.length <= (innerWidth > 700 ? 110 : 48) && !/\S{17}/.test(t) ? ' brief' : '', pct = Math.round(s.done / (s.done + s.queue.length) * 100), was = s.pct ?? 0; s.pct = pct;
+  app.innerHTML = `<div class="bar"><button class="bare icon" data-do="quit" aria-label="Stop studying">${I.close}</button><div class="prog" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${was}%"></i></div>
+      <span class="small soft num" style="padding-inline:6px">${s.queue.length} left</span><button class="bare icon" data-do="mute" aria-label="Sound" aria-pressed="${sound()}">${sound() ? I.on : I.off}</button><button class="bare icon" data-do="undo" aria-label="Undo last answer" ${s.hist.length ? '' : 'disabled'}>${I.undo}</button><button class="bare icon" data-do="editnow" aria-label="Edit this card">${I.edit}</button></div>
+    <div class="stage" style="--tab:${tabColour(deckOf(c.deckId))}"><div class="pile ${(Q(c) + A(c)).length > 260 || s.typed !== null ? 'tall' : ''}">${s.queue.length > 1 ? '<div class="under"></div>' : ''}${s.queue.length > 2 ? '<div class="under"></div>' : ''}${s.kind === 'choice' || (Q(c) + A(c)).length > 260 ? '' : `<div class="above"><span class="combo ${s.combo >= 5 ? 'hot' : ''} pop" aria-live="polite">${s.combo >= 3 ? s.combo + ' in a row' : ''}</span>${dex(s.mood === 'up' ? (s.combo >= 5 ? 'cheer' : 'happy') : s.mood === 'down' ? 'oops' : 'happy', s.mood === 'up' ? 'hop' : s.mood === 'down' ? 'sag' : '')}</div>`}<div class="holder"><b class="stamp y" aria-hidden="true">Knew it</b><b class="stamp n" aria-hidden="true">Missed it</b><div class="flip" data-do="flip">
+      <div class="face f"><div class="hd">${esc(deckOf(c.deckId)?.name || '')}${isNew(c) ? ', new card' : ''}</div><div class="tx${long(Q(c))}">${text(Q(c))}</div></div>
+      <div class="face b" aria-hidden="true"><div class="hd">${text(Q(c))}</div><div class="tx${long(A(c))}">${text(A(c))}</div><div class="yours" hidden></div></div></div></div></div></div>
+    <div class="controls" id="ctl"></div>`;
+  controls(); swipe($('.holder')); app.offsetWidth; $('.prog i').style.width = pct + '%';
+  if (!calm) $('.holder').animate([{ transform: 'translateY(14px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 180, easing: 'ease-out' });
+  if (s.kind === 'type') $('#answer').focus();
+}
+function controls() {
+  const s = session, c = cardOf(s.queue[0]), el = $('#ctl'); if (!c) return;
+  if (s.kind === 'choice') el.innerHTML = `<div class="opts">${s.opts.map((o, i) => `<button data-do="pick" data-v="${i}" ${s.picked === null ? '' : 'disabled'} class="${s.picked === null ? '' : o === A(c) ? 'yes' : i === s.picked ? 'no' : ''}">${text(o)}</button>`).join('')}</div>`
+    + (s.picked === null ? '' : `<button class="main wide" data-do="next">${s.guess ? 'Correct. Next card' : 'Not quite. Next card'}</button>`);
+  else if (s.flipped) el.innerHTML = s.practice
+      ? `<div class="grades" style="grid-template-columns:1fr 1fr"><button class="g0 ${s.guess === false ? 'pick' : ''}" data-do="grade" data-v="0">Missed it<small>see it again</small></button><button class="g3 ${s.guess ? 'pick' : ''}" data-do="grade" data-v="2">Knew it<small>next card</small></button></div>`
+      : `<div class="grades">${['Again', 'Hard', 'Good', 'Easy'].map((n, g) => `<button class="g${g} ${s.guess !== null && g === (s.guess ? 2 : 0) ? 'pick' : ''}" data-do="grade" data-v="${g}">${n}<small>${span(schedule(c, g).ivl)}</small></button>`).join('')}</div>`;
+  else if (s.kind === 'type') el.innerHTML = `<form id="typed" class="row" style="flex-wrap:nowrap"><input type="text" id="answer" placeholder="Type the answer" aria-label="Your answer" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="main">Check</button></form>`;
+  else el.innerHTML = `<button class="main wide" data-do="flip">Show answer</button>`;
+  if (s.flipped && s.kind !== 'choice') el.innerHTML += `<p class="hint"><span class="keys">Press ${s.practice ? '1 or 2' : '1 to 4'} to answer, Space to look back at the question.</span><span class="touch">Swipe right if you knew it, left if you didn't.</span></p>`;
+}
+function flip() { // the first turn reveals the answer; later turns only look back at the question
+  const s = session, on = $('.flip').classList.toggle('on');
+  $('.face.f').ariaHidden = String(on); $('.face.b').ariaHidden = String(!on);
+  play([[on ? 330 : 294, 0, .05]], 'sine', .06); if (!s.flipped) { s.flipped = true; controls(); }
+}
+const canFlip = () => session && !session.busy && session.queue.length && session.kind !== 'choice' && (session.kind !== 'type' || session.flipped);
+function log(d, sign = 1) { save(setDoc(path('meta', 'activity'), { days: { [dayKey()]: Object.fromEntries(Object.entries(d).map(([k, v]) => [k, increment(v * sign)])) } }, { merge: true })); }
+async function grade(g, dir) {
+  const s = session, c = cardOf(s?.queue[0]); if (!c || s.busy) return; s.busy = true;
+  const act = { r: 1, c: g ? 1 : 0, n: !s.practice && isNew(c) ? 1 : 0 };
+  s.hist.push({ id: c.id, was: { ...c }, queue: s.queue.slice(), done: s.done, right: s.right, first: new Set(s.first), missed: new Set(s.missed), act, combo: s.combo });
+  s.combo = g ? s.combo + 1 : 0; s.top = Math.max(s.top, s.combo); s.mood = g ? 'up' : 'down'; if (s.kind !== 'choice') g ? ding(s.combo) : thud();
+  if (!s.first.has(c.id)) { s.first.add(c.id); if (g) s.right++; else s.missed.add(c.id); }
+  s.queue.shift();
+  const next = schedule(c, g), again = s.practice ? !g : next.ivl < 1;
+  if (again) s.queue.splice(g ? 8 : 4, 0, c.id); else s.done++;
+  if (!s.practice) save(updateDoc(path('cards', c.id), next));
+  if (!tally(act) && g && s.combo % 10 === 0) party(`${s.combo} in a row`);
+  const x = dir ?? (g ? 1 : -1);
+  if (!calm) { const h = $('.holder'); await h.animate([{ transform: h.style.transform || 'none', opacity: 1 }, { transform: `translateX(${x * 60}%) rotate(${x * 5}deg)`, opacity: 0 }], { duration: 170, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {}); }
+  if (session === s) face();
+}
+function undo() {
+  const s = session, h = s?.hist.pop(); if (!h || s.busy) return;
+  Object.assign(s, { queue: h.queue, done: h.done, right: h.right, first: h.first, missed: h.missed, combo: h.combo, mood: '' });
+  if (!s.practice && cardOf(h.id)) save(updateDoc(path('cards', h.id), Object.fromEntries(['ivl', 'ease', 'lapses', 'box', 'reviewed', 'due'].map(k => [k, h.was[k] ?? deleteField()]))));
+  log(h.act, -1); face();
+}
+function finish() {
+  const s = session, seen0 = s.first.size, clean = seen0 >= 10 && !s.missed.size; s.won.push(...award({ top: s.top, clean })); const up = levelAt(allRight()) > s.lvl ? levelAt(allRight()) : 0;
+  if (!s.cheered && seen0 && !$('#party').innerHTML && (up || s.won.length || (seen0 > 4 && !s.missed.size))) party(up ? `Level ${up}` : '', up ? 'Nicely done' : ''); s.cheered = true;
+  const seen = seen0, miss = [...s.missed].map(cardOf).filter(Boolean), more = s.practice ? 0 : inDeck(s.deckId).filter(isNew).length;
+  app.innerHTML = `<div class="bar"><span class="grow"></span><button class="bare icon" data-do="undo" aria-label="Undo last answer" ${s.hist.length ? '' : 'disabled'}>${I.undo}</button></div>
+    <div class="done"><section><div class="perch" style="margin-top:0">${dex(seen && s.right / seen < .5 ? 'happy' : 'cheer', 'hop')}</div><div class="today"><div class="hd small soft"><span>${s.practice ? 'Practice' : esc(deckOf(s.deckId)?.name || 'All decks')}</span><span class="num">${plural(streak() || 1, 'day')} in a row</span></div><div class="bd" style="grid-template-columns:minmax(0,1fr);gap:18px">
+      <h1>${!seen ? 'Nothing left to study' : miss.length ? (s.practice ? 'Practice finished' : 'Session finished') : seen === 1 ? 'You knew it' : `All ${seen} right first time`}</h1>
+      ${seen ? `<div class="score num"><div><b>${seen}</b><span class="soft">${seen === 1 ? 'card' : 'cards'}</span></div><div><b>${Math.round(s.right / seen * 100)}%</b><span class="soft">right first time</span></div>${tomorrow() ? `<div><b>${tomorrow()}</b><span class="soft">to review tomorrow</span></div>` : ''}</div><div class="ticks" aria-hidden="true">${[...s.first].map(id => `<i class="${s.missed.has(id) ? 'x' : ''}"></i>`).join('')}</div>` : ''}${s.top >= 3 ? `<p class="soft num">Longest run: ${s.top} in a row.</p>` : ''}</div></div></section>
+    <div class="row"><button class="main" data-do="quit">Done</button>${miss.length ? `<button data-do="missed">Practise the ${miss.length} you missed</button>` : ''}${more ? `<button data-do="more" data-id="${esc(s.deckId || '')}">Learn ${Math.min(10, more)} more</button>` : ''}${inDeck(s.deckId).length >= 5 ? `<button data-do="sprint" data-id="${esc(s.deckId || '')}">Play Sprint</button>` : ''}</div>
+    ${won(s.won)}${miss.length ? `<div style="display:grid;gap:10px"><h3>Worth another look</h3><ul class="list">${miss.map(c => `<li><div class="item" style="cursor:auto"><span class="q">${text(c.front)}</span><span>${text(c.back)}</span></div></li>`).join('')}</ul></div>` : ''}</div>`;
+}
+const won = l => l.length ? `<section style="display:grid;gap:14px"><h3>New ${l.length === 1 ? 'stamp' : 'stamps'}</h3><ul class="stamps">${l.map(x => stamp(x, true)).join('')}</ul></section>` : '';
+/* Games are for fun: they count toward the daily goal but never change when cards come back. */
+function pool(id, max) { // cards short enough to read at speed, ones you have already met first
+  const all = inDeck(id || null), size = c => c.front.length + c.back.length, fit = all.filter(c => size(c) <= max);
+  const l = fit.length >= 10 ? fit : all.slice().sort((a, b) => size(a) - size(b)).slice(0, 10);
+  return [...shuffle(l.filter(c => !isNew(c))), ...shuffle(l.filter(isNew))];
+}
+function game(kind, id) {
+  const from = session ? session.from : location.hash;
+  session = { game: kind, id: id || '', key: id || 'all', from, rev: false, queue: [], hist: [], combo: 0, top: 0, right: 0, wrong: 0, lvl: levelAt(allRight()) };
+  location.hash = '#study'; document.body.classList.add('studying'); kind === 'match' ? matchStart() : sprintStart();
+}
+const gameBar = mid => `<div class="bar"><button class="bare icon" data-do="quit" aria-label="Stop playing">${I.close}</button>${mid}<button class="bare icon" data-do="mute" aria-label="Sound" aria-pressed="${sound()}">${sound() ? I.on : I.off}</button></div>`;
+function matchStart() {
+  const s = session, seen = new Set(); s.cards = pool(s.id, 95).filter(c => { const f = norm(c.front), b = 'b' + norm(c.back); return !seen.has(f) && !seen.has(b) && seen.add(f) && seen.add(b); });
+  s.cards = s.cards.slice(0, s.cards.length >= 10 ? 10 : 5); s.total = s.cards.length; s.t0 = now(); s.pen = 0; matchRound();
+  const tick = () => { if (session !== s || s.over) return; const c = $('.clock'); if (c) c.textContent = matchTime().toFixed(1) + 's'; setTimeout(tick, 100); }; tick();
+}
+const matchTime = () => (now() - session.t0) / 1000 + session.pen;
+function matchRound() {
+  const s = session, l = s.cards.splice(0, 5), L = shuffle(l.slice()), R = shuffle(l.slice()); s.left = l.length; s.sel = null;
+  app.innerHTML = gameBar(`<b>Match</b><span class="soft small grow num" id="mleft"></span><span class="clock num"></span>`) + `<div class="pairs">${L.map((c, i) => `<button class="q" data-do="pair" data-id="${esc(c.id)}" data-v="q">${text(c.front)}</button><button data-do="pair" data-id="${esc(R[i].id)}" data-v="a">${text(R[i].back)}</button>`).join('')}</div><p class="hint">Tap a question, then its answer. A wrong pair adds 2 seconds.</p>`; mleft();
+}
+const mleft = () => { $('#mleft').textContent = `${session.right} of ${session.total}`; };
+function pair(b) {
+  const s = session, p = s.sel; if (b.classList.contains('ok')) return;
+  if (!p || p.dataset.v === b.dataset.v) { p?.classList.remove('sel'); s.sel = p === b ? null : b; if (s.sel) b.classList.add('sel'); return play([[440, 0, .04]], 'sine', .05); }
+  s.sel = null; p.classList.remove('sel');
+  if (p.dataset.id === b.dataset.id) { s.right++; s.combo++; ding(s.combo); [p, b].forEach(x => { x.classList.add('ok'); x.tabIndex = -1; }); mleft(); if (!--s.left) s.cards.length ? setTimeout(() => session === s && matchRound(), 280) : gameOver(); }
+  else { s.combo = 0; s.wrong++; s.pen += 2; thud(); [p, b].forEach(x => { x.classList.add('no'); setTimeout(() => x.classList.remove('no'), 320); }); }
+}
+function sprintStart() {
+  const s = session; s.cards = pool(s.id, 190); s.i = 0; s.points = 0; s.end = now() + 60000; sprintNext();
+  const tick = () => { if (session !== s || s.over) return; const left = Math.max(0, (s.end - now()) / 1000), c = $('.clock'); if (c) { c.textContent = Math.ceil(left); c.style.color = left < 10 ? 'var(--again)' : ''; } if (left <= 0) return gameOver(); setTimeout(tick, 100); }; tick();
+}
+function sprintNext() {
+  const s = session; if (s.i >= s.cards.length) { shuffle(s.cards); s.i = 0; }
+  const c = s.now = s.cards[s.i++], o = choices(c); if (!o) { quit(); return toast('Sprint needs at least 3 different answers.'); }
+  s.opts = shuffle([A(c), ...o.filter(x => x !== A(c)).slice(0, 2)]); s.lock = false;
+  app.innerHTML = gameBar(`<b class="num">${s.points} points</b><span class="combo grow ${s.combo >= 5 ? 'hot' : ''} pop" style="margin:0 0 0 10px;font-size:1rem">${s.combo >= 3 ? s.combo + ' in a row' : ''}</span><span class="clock num"></span>`) + `<div class="ask">${text(c.front)}</div><div class="controls"><div class="opts">${s.opts.map((x, i) => `<button data-do="dash" data-v="${i}">${text(x)}</button>`).join('')}</div></div>`;
+  $('.clock').textContent = Math.max(0, Math.ceil((s.end - now()) / 1000));
+}
+function dash(i) {
+  const s = session; if (s.lock || s.over || !s.opts[i]) return; s.lock = true; const ok = s.opts[i] === A(s.now), b = document.querySelectorAll('[data-do=dash]');
+  if (ok) { s.combo++; s.right++; s.top = Math.max(s.top, s.combo); s.points += 10 + 5 * Math.min(3, Math.floor(s.combo / 5)); ding(s.combo); } else { s.combo = 0; s.wrong++; thud(); b[i].classList.add('no'); }
+  b[s.opts.indexOf(A(s.now))].classList.add('yes'); setTimeout(() => { if (session === s && !s.over) sprintNext(); }, ok ? 230 : 1300);
+}
+function gameOver() {
+  const s = session, m = s.game === 'match'; if (s.over) return; s.over = true;
+  const score = m ? Math.round(matchTime() * 10) / 10 : s.points, full = !m || s.total === 10, old = meta.play?.best?.[s.game]?.[s.key], best = full && score > 0 && (old === undefined || (m ? score < old : score > old));
+  if (best) save(setDoc(path('meta', 'play'), { best: { [s.game]: { [s.key]: score } } }, { merge: true }));
+  const goalHit = s.right + s.wrong ? tally({ r: s.right + s.wrong, c: s.right, n: 0 }) : false;
+  setTimeout(() => { if (session !== s) return; const w = award({ top: s.top, match: m && full ? score : Infinity, sprint: m ? 0 : score }), up = levelAt(allRight()) > s.lvl ? levelAt(allRight()) : 0;
+    if (!goalHit && (best || up || w.length)) party(up ? `Level ${up}` : best ? 'New best' : '', up ? '' : best ? (m ? score + ' seconds' : score + ' points') : '');
+    app.innerHTML = `<div class="bar" style="min-height:44px"></div><div class="done"><section><div class="perch" style="margin-top:0">${dex('cheer', 'hop')}</div><div class="today"><div class="hd small soft"><span>${m ? 'Match' : 'Sprint'}</span><span>${esc(deckOf(s.id)?.name || 'All decks')}</span></div><div class="bd" style="grid-template-columns:minmax(0,1fr);gap:16px"><p class="big num">${m ? score + ' seconds' : plural(score, 'point')}</p>
+      <p class="soft num">${best ? (old === undefined ? 'Your first score to beat.' : `Beat your old best of ${old}${m ? 's' : ''}.`) : !full ? 'Best times need 10 different cards.' : old === undefined ? '' : `Your best is ${old}${m ? 's' : ''}.`} ${m ? (s.wrong ? `${plural(s.wrong, 'wrong pair')}.` : 'No wrong pairs.') : `${s.right} right, ${s.wrong} wrong.`}</p></div></div></section>
+      <div class="row"><button class="main" data-do="${s.game}" data-id="${esc(s.id)}">Play again</button><button data-do="quit">Done</button></div>${won(w)}</div>`; }, 350);
+}
+function swipe(el) {
+  let x0 = null, y0, dx = 0, id;
+  el.addEventListener('pointerdown', e => { if (session.flipped && !session.busy && session.kind !== 'choice' && e.pointerType !== 'mouse') { x0 = e.clientX; y0 = e.clientY; dx = 0; id = e.pointerId; } });
+  el.addEventListener('pointermove', e => { if (x0 === null || e.pointerId !== id) return; dx = e.clientX - x0; if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(e.clientY - y0)) { el.setPointerCapture(id); el.style.transform = `translateX(${dx}px) rotate(${dx / 40}deg)`; for (const [k, v] of [['y', dx], ['n', -dx]]) { const t = el.querySelector('.stamp.' + k); t.style.opacity = Math.max(0, Math.min(1, v / 80)); t.classList.toggle('set', v > 80); } } });
+  const end = e => { if (x0 === null) return; x0 = null; const moved = el.style.transform;
+    if (moved) { el.dataset.moved = '1'; setTimeout(() => delete el.dataset.moved, 60); }
+    if (moved && e.type === 'pointerup' && Math.abs(dx) > 80) return grade(dx > 0 ? 2 : 0, Math.sign(dx));
+    el.style.transform = ''; el.querySelectorAll('.stamp').forEach(t => t.style.opacity = 0); };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+}
+const quit = () => { const f = session?.from || ''; session = null; f ? go(f) : (history.replaceState(null, '', location.pathname), render()); scrollTo(0, 0); };
+
+/* ---------- windows ---------- */
+let onSubmit = null;
+function open(html, submit) { dlg.innerHTML = `<form method="dialog">${html}</form>`; onSubmit = submit; if (!dlg.open) dlg.showModal(); }
+dlg.addEventListener('submit', e => { e.preventDefault(); onSubmit?.(); });
+dlg.addEventListener('close', () => { dlg.innerHTML = ''; });
+const cancel = (t = 'Cancel') => `<button type="button" data-do="close">${t}</button>`;
+let toastTimer;
+function toast(msg, undoFn) { const t = $('#toast'); t.innerHTML = `<span>${esc(msg)}</span>${undoFn ? '<button>Undo</button>' : ''}`; t.hidden = false; if (undoFn) t.querySelector('button').onclick = () => { undoFn(); t.hidden = true; }; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, undoFn ? 7000 : 4000); }
+
+function deckForm(d) {
+  open(`<h2>${d ? 'Deck settings' : 'New deck'}</h2><label class="f">Name<input type="text" id="dname" maxlength="80" required value="${esc(d?.name)}" autocomplete="off"></label>
+    <fieldset style="border:0;padding:0;margin:0;display:grid;gap:8px"><legend style="font-weight:600;font-size:.95rem;padding:0 0 8px">Colour</legend><div class="sw">${TABS.map((c, i) => `<input type="radio" name="col" value="${i}" style="--c:${c}" aria-label="${['Red', 'Amber', 'Green', 'Teal', 'Blue', 'Purple'][i]}" ${(d ? tabColour(d) === c : i === decks.length % 6) ? 'checked' : ''}>`).join('')}</div></fieldset>
+    <div class="row"><button class="main">${d ? 'Save changes' : 'Create deck'}</button>${cancel()}${d ? `<span class="grow"></span><button type="button" class="bare bad" data-do="askdel" data-id="${esc(d.id)}">Delete deck</button>` : ''}</div>`, () => {
+    const name = $('#dname').value.trim(), color = +dlg.querySelector('[name=col]:checked').value; if (!name) return;
+    if (d) save(updateDoc(path('decks', d.id), { name, color })); else { const id = freshId('decks'); save(setDoc(path('decks', id), { name, color, createdAt: now() })); decks.some(x => x.id === id) || decks.push({ id, name, color, createdAt: now() }); go('#deck/' + id); }
+    dlg.close();
   });
 }
-
-function listen(){
-  const onErr = e => fail(e);
-  unsubs.push(onSnapshot(query(decksCol(), orderBy('createdAt')), s => {
-    decks = s.docs.map(d => ({id:d.id, ...d.data()})); loaded.decks = true; render();
-  }, onErr));
-  unsubs.push(onSnapshot(query(cardsCol(), orderBy('createdAt')), s => {
-    cards = s.docs.map(d => ({id:d.id, ...d.data()})); loaded.cards = true; render();
-  }, onErr));
+function askDelete(d) {
+  const l = inDeck(d.id);
+  open(`<h2>Delete “${esc(d.name)}”?</h2><p>This deletes the deck and its ${plural(l.length, 'card')} on all your devices.</p><div class="row"><button class="bad">Delete deck</button>${cancel('Keep it')}</div>`, () => {
+    const rows = [[path('decks', d.id), strip(d)], ...l.map(c => [path('cards', c.id), strip(c)])];
+    dlg.close(); go('#'); writeAll(rows.map(([r]) => [r, null])); toast(`Deleted “${d.name}”.`, () => writeAll(rows));
+  });
 }
-
-async function signIn(){
-  const provider = new GoogleAuthProvider();
-  try { await signInWithPopup(auth, provider); }
-  catch (e) {
-    if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') {
-      try { await signInWithRedirect(auth, provider); } catch (e2) { msg = 'Sign-in failed: ' + e2.message; render(); }
-    } else if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') {
-      msg = 'Sign-in failed: ' + e.message; render();
-    }
+function cardForm(c, deckId) {
+  open(`<h2>${c ? 'Edit card' : 'Add card'}</h2><label class="f">Front (question)<textarea id="cf" rows="3" required>${esc(c?.front)}</textarea></label><label class="f">Back (answer)<textarea id="cb" rows="4" required>${esc(c?.back)}</textarea></label>
+    <p class="small soft">Put code between \`backticks\` to show it as code.</p>${c && decks.length > 1 ? `<label class="f">Deck<select id="cd">${decks.map(d => `<option value="${esc(d.id)}" ${d.id === c.deckId ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select></label>` : ''}
+    <div class="row"><button class="main">${c ? 'Save card' : 'Add card'}</button>${cancel(c ? 'Cancel' : 'Done')}${c ? `<span class="grow"></span><button type="button" class="bare bad" data-do="delcard" data-id="${esc(c.id)}">Delete card</button>` : ''}</div>`, () => {
+    const front = $('#cf').value.trim(), back = $('#cb').value.trim(); if (!front || !back) return toast('Fill in both sides of the card.');
+    if (c) { const v = { front, back, deckId: $('#cd')?.value || c.deckId }; save(updateDoc(path('cards', c.id), v)); dlg.close(); if (session) { Object.assign(cardOf(c.id) || {}, v); face(); } }
+    else { save(setDoc(path('cards', freshId('cards')), { deckId, front, back, box: 0, due: 0, createdAt: now() })); $('#cf').value = $('#cb').value = ''; $('#cf').focus(); toast('Card added.'); }
+  });
+}
+function parse(t, deckId) { // one card per line: "front | back", or tab-separated from a spreadsheet or Quizlet
+  const have = new Set(inDeck(deckId || '-').map(c => norm(c.front) + '|' + norm(c.back))), out = []; let bad = 0, dup = 0;
+  for (const line of t.split(/\r?\n/)) { if (!line.trim()) continue; const sep = line.includes('\t') ? '\t' : '|', k = line.indexOf(sep), f = line.slice(0, k).trim(), b = line.slice(k + 1).trim();
+    if (k < 1 || !f || !b) { bad++; continue; } const key = norm(f) + '|' + norm(b); if (have.has(key)) { dup++; continue; } have.add(key); out.push([f, b]); }
+  return { out, bad, dup };
+}
+const addRows = (rows, deckId) => { let t = now(); return writeAll(rows.map(([front, back]) => [path('cards', freshId('cards')), { deckId, front, back, box: 0, due: 0, createdAt: t++ }])); };
+function bulkForm(deckId) {
+  open(`<h2>Paste a list</h2><p class="soft">One card per line, with a | between front and back. Rows copied from a spreadsheet work too.</p><textarea id="bulk" rows="9" aria-label="Cards, one per line" placeholder="hola | hello&#10;gracias | thank you"></textarea><p class="small soft num" id="count">Nothing pasted yet.</p><div class="row"><button class="main" id="addall" disabled>Add cards</button>${cancel()}</div>`, () => {
+    const r = parse($('#bulk').value, deckId); if (!r.out.length) return; addRows(r.out, deckId); dlg.close(); toast(`Added ${plural(r.out.length, 'card')}.`);
+  });
+  $('#bulk').addEventListener('input', () => { const r = parse($('#bulk').value, deckId); $('#count').textContent = [`${plural(r.out.length, 'card')} ready`, r.dup && `${r.dup} already in this deck`, r.bad && `${plural(r.bad, 'line')} skipped (no | found)`].filter(Boolean).join(', ') + '.'; $('#addall').disabled = !r.out.length; });
+}
+function settings() {
+  open(`<h2>Settings</h2><label class="f">Daily goal<select id="goal">${[5, 10, 20, 30, 50, 100].map(n => `<option value="${n}" ${goal() === n ? 'selected' : ''}>${n} cards</option>`).join('')}</select></label><label class="f">New cards per day<input type="number" id="npd" min="0" max="200" inputmode="numeric" value="${perDay()}"></label><p class="small soft">New cards are spread out so a big deck does not arrive all at once. Reviews are never limited.</p>
+    <label class="f">Appearance<select id="theme">${[['auto', 'Match my device'], ['light', 'Light'], ['dark', 'Dark']].map(([k, n]) => `<option value="${k}" ${pref.get('theme', 'auto') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label class="check"><input type="checkbox" id="snd" ${sound() ? 'checked' : ''}>Sounds</label>
+    <div class="row"><button class="main">Save settings</button>${cancel()}</div><hr style="width:100%;border:0;border-top:1px solid var(--edge)"><div class="row"><button type="button" data-do="export">Download a backup</button><button type="button" data-do="signout">Sign out</button></div><p class="small soft" style="overflow-wrap:anywhere">Signed in as ${esc(user.email)}. To restore a backup, use Import file on the main page.</p>`, () => {
+    const n = Math.round(+$('#npd').value); if (!(n >= 0 && n <= 200)) return toast('Choose a number from 0 to 200.');
+    pref.set('theme', $('#theme').value); pref.set('sound', $('#snd').checked ? '1' : '0'); applyTheme(); save(setDoc(path('meta', 'settings'), { newPerDay: n, goal: +$('#goal').value }, { merge: true })); dlg.close();
+  });
+}
+function backup() {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'index-card-box', version: 2, exportedAt: new Date().toISOString(), decks, cards, activity: meta.activity?.days || {}, play: strip(meta.play || {}) }, null, 1)], { type: 'application/json' }));
+  a.download = `flashcards-backup-${dayKey()}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('Backup downloaded.');
+}
+async function importFile(f) {
+  const raw = await f.text(); let data = null; try { data = JSON.parse(raw); } catch {}
+  if (!data) {
+    if (/\.json$/i.test(f.name)) return toast('That file is damaged or is not a flashcard backup.');
+    const r = parse(raw); if (!r.out.length) return toast('No cards found. Each line needs a | or a tab between front and back.');
+    const id = freshId('decks'); save(setDoc(path('decks', id), { name: f.name.replace(/\.\w+$/, '').replace(/[-_]+/g, ' ').slice(0, 80), createdAt: now() })); addRows(r.out, id); return toast(`Imported ${plural(r.out.length, 'card')} as a new deck.`);
   }
+  if (!Array.isArray(data.decks) || !Array.isArray(data.cards)) return toast('That file is not a flashcard backup.');
+  const ok = x => x && typeof x.id === 'string' && /^[\w-]{1,120}$/.test(x.id), ops = []; let kept = 0, n = 0;
+  for (const d of data.decks) if (ok(d) && !deckOf(d.id)) ops.push([path('decks', d.id), { ...strip(d), name: String(d.name || 'Untitled'), createdAt: d.createdAt || now() }]);
+  for (const c of data.cards) if (ok(c) && c.deckId && c.front && c.back) { if (cardOf(c.id)) { kept++; continue; } n++; ops.push([path('cards', c.id), { ...strip(c), front: String(c.front), back: String(c.back), createdAt: c.createdAt || now() }]); }
+  const days = Object.fromEntries(Object.entries(data.activity || {}).filter(([k]) => /^\d{4}-\d\d-\d\d$/.test(k) && !dayOf(k).r));
+  if (Object.keys(days).length) save(setDoc(path('meta', 'activity'), { days }, { merge: true }));
+  if (data.play && typeof data.play === 'object' && !meta.play) save(setDoc(path('meta', 'play'), data.play));
+  writeAll(ops); toast(`Imported ${plural(n, 'card')}.${kept ? ` ${kept} you already had were left alone.` : ''}`);
 }
+$('#file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) importFile(f); });
 
-/* ---------- views ---------- */
-function head(title, eyebrow='Index Card Box', back=false, extra=''){
-  return `<div class="top">
-    ${back ? `<button class="ghost" data-act="home" aria-label="Back to decks">← Decks</button>` : ''}
-    <div class="grow"><div class="eyebrow">${esc(eyebrow)}</div><h1>${esc(title)}</h1></div>${extra}</div>`;
-}
-
-function render(){
-  const active = document.activeElement;
-  if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA') && view.name !== 'study' && user) {
-    if (render._pending) return;
-    render._pending = true;
-    active.addEventListener('blur', () => { render._pending = false; setTimeout(render, 150); }, {once:true});
-    return;
-  }
-  if (!user) return renderSignIn();
-  if (view.name === 'deck' && loaded.decks && !decks.find(d => d.id === view.id)) view = {name:'home'};
-  if (view.name === 'home') renderHome();
-  else if (view.name === 'deck') renderDeck();
-  else if (view.name === 'study') renderStudy();
-}
-
-function statusLine(){
-  let s = '';
-  if (msg) s += `<div class="status err" role="alert">${esc(msg)}</div>`;
-  if (okMsg) s += `<div class="status ok" role="status">${esc(okMsg)}</div>`;
-  return s;
-}
-
-function renderSignIn(){
-  app.innerHTML = head('Your decks') + statusLine() + `<div class="panel signin">
-    <h2>Sign in to open your cards</h2>
-    <div class="status">Your decks are saved to your Google account, so they're the same on your phone, laptop and PC.</div>
-    <button class="primary" data-act="signin">Sign in with Google</button></div>`;
-}
-
-function footer(){
-  return `<div class="foot"><span class="grow">Signed in as ${esc(user.email)}</span>
-    <button class="ghost" data-act="export">Back up cards</button>
-    <button class="ghost" data-act="import">Restore from backup</button>
-    <button class="ghost" data-act="signout">Sign out</button></div>`;
-}
-
-function renderHome(){
-  const totalDue = decks.reduce((n, d) => n + dueCards(d.id).length, 0);
-  let h = head('Your decks', totalDue ? `${totalDue} card${totalDue===1?'':'s'} due today` : 'Index Card Box');
-  h += statusLine();
-  h += `<form class="row" id="newDeck"><div class="grow"><input id="deckName" placeholder="New deck name, e.g. Spanish verbs" maxlength="80" autocomplete="off"></div><button class="primary" type="submit">Add deck</button></form>`;
-  if (!decks.length) {
-    h += `<div class="panel empty">${loaded.decks ? `<h2>No decks yet</h2><div>Type a name above and press <b>Add deck</b>. Then add cards with a question on the front and the answer on the back.</div>` : `<div>Loading your decks…</div>`}</div>`;
-  } else {
-    h += `<div class="decks">` + decks.map(d => {
-      const n = deckCards(d.id).length, due = dueCards(d.id).length;
-      return `<button class="deck" data-act="open" data-id="${d.id}">
-        <span class="name">${esc(d.name)}</span>
-        <span class="meta">${n} card${n===1?'':'s'}</span>
-        <span><span class="pill ${due?'':'zero'}">${due} due</span></span></button>`;
-    }).join('') + `</div>`;
-  }
-  h += footer();
-  app.innerHTML = h;
-}
-
-function renderDeck(){
-  const d = decks.find(x => x.id === view.id);
-  if (!d) { app.innerHTML = head('Deck', 'Index Card Box', true) + `<div class="panel empty">Loading…</div>`; return; }
-  const list = deckCards(d.id);
-  const q = (view.q || '').toLowerCase();
-  const shown = q ? list.filter(c => (c.front + ' ' + c.back).toLowerCase().includes(q)) : list;
-  const due = dueCards(d.id).length;
-  let h = head(d.name, `${list.length} cards · ${due} due`, true);
-  h += statusLine();
-  h += `<div class="row">
-    <button class="primary" data-act="study" ${list.length?'':'disabled'}>${due ? `Study ${due} due` : 'Study all'}</button>
-    ${due && due < list.length ? `<button data-act="studyall">Study all ${list.length}</button>` : ''}
-    <button data-act="shuffle" ${list.length?'':'disabled'}>Shuffle all</button></div>`;
-  if (editing === 'new') h += editor();
-  else h += `<div class="row"><button data-act="newcard">+ Add card</button><button data-act="bulk">Paste many</button></div>`;
-  if (view.bulk) h += `<form class="panel" id="bulkForm"><label for="bulkText">One card per line: front, then a | then back
-    <textarea id="bulkText" rows="6" placeholder="hola | hello&#10;gracias | thank you&#10;perro | dog"></textarea></label>
-    <div class="row"><button class="primary" type="submit">Add these cards</button><button type="button" data-act="bulkcancel">Cancel</button></div></form>`;
-  if (list.length > 6) h += `<input id="search" placeholder="Search cards" value="${esc(view.q||'')}" autocomplete="off">`;
-  if (!list.length) h += `<div class="panel empty"><h2>This deck is empty</h2><div>Press <b>Add card</b>, or <b>Paste many</b> to add a whole list at once.</div></div>`;
-  else h += `<div class="cards">` + shown.map(c => editing === c.id ? `<div style="padding:12px">${editor(c)}</div>` : `
-    <div class="citem"><div>${esc(c.front)}</div><div class="b">${esc(c.back)}</div>
-      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
-        <span class="box">box ${c.box||0} · ${fmtDue(c.due)}</span>
-        <button class="ghost" data-act="edit" data-id="${c.id}">Edit</button>
-      </div></div>`).join('') + (shown.length ? '' : `<div class="empty">No cards match "${esc(view.q)}".</div>`) + `</div>`;
-  h += confirmDel === d.id
-    ? `<div class="panel row">Delete "${esc(d.name)}" and all ${list.length} cards? This can't be undone.<button class="danger" data-act="deldeck">Delete deck</button><button data-act="nodel">Keep it</button></div>`
-    : `<div class="row"><button class="ghost" data-act="renamedeck">Rename deck</button><button class="ghost danger" data-act="askdeldeck">Delete deck</button></div>`;
-  if (view.rename) h += `<form class="row" id="renameForm"><div class="grow"><input id="renameInput" value="${esc(d.name)}" maxlength="80"></div><button class="primary" type="submit">Save name</button></form>`;
-  app.innerHTML = h;
-  const s = document.getElementById('search');
-  if (s) s.addEventListener('input', () => { view.q = s.value; const pos = s.selectionStart; s.blur(); render._pending = false; renderDeck(); const n = document.getElementById('search'); n.focus(); n.setSelectionRange(pos, pos); });
-  const f = document.getElementById('cardFront'); if (f && !f.value) f.focus();
-}
-
-function editor(c){
-  const isNew = !c;
-  return `<form class="panel" id="cardForm" data-id="${c ? c.id : ''}">
-    <label for="cardFront">Front (question)<textarea id="cardFront" rows="2">${esc(c?.front)}</textarea></label>
-    <label for="cardBack">Back (answer)<textarea id="cardBack" rows="2">${esc(c?.back)}</textarea></label>
-    <div class="row"><button class="primary" type="submit">${isNew ? 'Add card' : 'Save'}</button>
-      ${isNew ? '<span class="kbd">Ctrl+Enter to add and start the next</span>' : ''}
-      <button type="button" data-act="canceledit">${isNew ? 'Done' : 'Cancel'}</button>
-      ${isNew ? '' : (confirmDel === c.id ? `<button type="button" class="danger" data-act="delcard" data-id="${c.id}">Yes, delete</button>` : `<button type="button" class="ghost danger" data-act="askdel" data-id="${c.id}">Delete</button>`)}
-    </div></form>`;
-}
-
-/* ---------- study ---------- */
-function beginStudy(mode){
-  const d = decks.find(x => x.id === view.id);
-  let pool = mode === 'due' ? dueCards(d.id) : deckCards(d.id).slice();
-  if (mode === 'due') pool.sort((a,b) => (a.due||0) - (b.due||0));
-  else pool.sort(() => Math.random() - .5);
-  session = {deckId:d.id, deckName:d.name, queue:pool.map(c => c.id), total:pool.length, done:0, again:0, flipped:false};
-  view = {name:'study', id:d.id};
-  render();
-}
-
-function renderStudy(){
-  const s = session;
-  const pct = s.total ? Math.round(s.done / s.total * 100) : 100;
-  let h = head(s.deckName, `Studying · ${s.done} of ${s.total}`, false, `<button data-act="endstudy">End session</button>`);
-  h += `<div class="progress" aria-hidden="true"><i style="width:${pct}%"></i></div>` + statusLine();
-  const c = cards.find(x => x.id === s.queue[0]);
-  if (!c) {
-    h += `<div class="panel empty"><h2>Session finished</h2><div>You went through ${s.total} card${s.total===1?'':'s'}${s.again ? `, and marked ${s.again} as "Again"` : ''}.</div>
-      <div class="row" style="justify-content:center"><button class="primary" data-act="endstudy">Back to deck</button></div></div>`;
-    app.innerHTML = h; return;
-  }
-  const box = c.box || 0;
-  const nextGood = INTERVALS[Math.min(box+1, MAXBOX)], nextEasy = INTERVALS[Math.min(box+2, MAXBOX)];
-  h += `<div class="stage"><div class="flip ${s.flipped?'on':''}" id="flip" data-act="flip" role="button" tabindex="0" aria-label="${s.flipped?'Showing answer':'Showing question'}. Tap to flip.">
-      <div class="face front"><span class="tag">Front</span><div class="txt">${esc(c.front)}</div></div>
-      <div class="face back"><span class="tag">Back</span><div class="txt">${esc(c.back)}</div></div></div></div>`;
-  if (!s.flipped) h += `<div class="row" style="justify-content:center"><button class="primary" data-act="flip" style="min-width:200px">Show answer</button><span class="kbd">Space to flip</span></div>`;
-  else h += `<div class="grade">
-      <button class="g0" data-act="grade" data-g="0">Again<small>soon · 1</small></button>
-      <button class="g1" data-act="grade" data-g="1">Good<small>${nextGood} day${nextGood===1?'':'s'} · 2</small></button>
-      <button class="g2" data-act="grade" data-g="2">Easy<small>${nextEasy} days · 3</small></button></div>`;
-  app.innerHTML = h;
-}
-
-async function grade(g){
-  const s = session, id = s.queue[0];
-  const c = cards.find(x => x.id === id); if (!c) return;
-  let box = c.box || 0, due;
-  if (g === 0) { box = 0; due = now() + 6e4; s.again++; s.queue.push(id); s.total++; }
-  else { box = Math.min(box + (g === 2 ? 2 : 1), MAXBOX); due = now() + INTERVALS[box] * DAY; }
-  s.queue.shift(); s.done++; s.flipped = false;
-  render();
-  try { await updateDoc(cardRef(id), {box, due, reviewed: now()}); } catch(e){ fail(e); }
-}
-
-/* ---------- backup ---------- */
-function exportCards(){
-  const data = { app: 'index-card-box', version: 1, exportedAt: new Date().toISOString(),
-    decks: decks.map(({id, ...r}) => ({id, ...r})), cards: cards.map(({id, ...r}) => ({id, ...r})) };
-  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `flashcards-backup-${new Date().toISOString().slice(0,10)}.json`;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  okMsg = `Saved a backup of ${decks.length} decks and ${cards.length} cards.`; render();
-}
-
-async function importCards(file){
-  let data;
-  try { data = JSON.parse(await file.text()); } catch { msg = 'That file is not a backup from this app.'; render(); return; }
-  if (!Array.isArray(data.decks) || !Array.isArray(data.cards)) { msg = 'That file is not a backup from this app.'; render(); return; }
-  okMsg = 'Restoring…'; render();
-  try {
-    const writes = [];
-    for (const d of data.decks) { const {id, ...r} = d; if (id) writes.push([deckRef(String(id)), r]); }
-    for (const c of data.cards) { const {id, ...r} = c; if (id && r.deckId) writes.push([cardRef(String(id)), r]); }
-    for (let i = 0; i < writes.length; i += 400) {
-      const b = writeBatch(fs);
-      writes.slice(i, i + 400).forEach(([ref, r]) => b.set(ref, r));
-      await b.commit();
-    }
-    okMsg = `Restored ${data.decks.length} decks and ${data.cards.length} cards.`;
-  } catch (e) { okMsg = ''; fail(e); return; }
-  render();
-}
-const fileInput = document.getElementById('importFile');
-fileInput.addEventListener('change', () => { const f = fileInput.files[0]; fileInput.value = ''; if (f) importCards(f); });
-
-/* ---------- events ---------- */
-app.addEventListener('click', async ev => {
-  const t = ev.target.closest('[data-act]'); if (!t) return;
-  const a = t.dataset.act, id = t.dataset.id;
-  msg = ''; okMsg = '';
-  if (a === 'signin') { signIn(); return; }
-  else if (a === 'signout') { await signOut(auth); return; }
-  else if (a === 'export') { exportCards(); return; }
-  else if (a === 'import') { fileInput.click(); return; }
-  else if (a === 'home') { view = {name:'home'}; editing = null; confirmDel = null; }
-  else if (a === 'open') { view = {name:'deck', id}; editing = null; confirmDel = null; }
-  else if (a === 'study') { beginStudy(dueCards(view.id).length ? 'due' : 'all'); return; }
-  else if (a === 'studyall' || a === 'shuffle') { beginStudy('all'); return; }
-  else if (a === 'endstudy') { view = {name:'deck', id:session.deckId}; session = null; }
-  else if (a === 'flip') { session.flipped = !session.flipped; }
-  else if (a === 'grade') { grade(+t.dataset.g); return; }
-  else if (a === 'newcard') { editing = 'new'; view.bulk = false; }
-  else if (a === 'edit') { editing = id; confirmDel = null; }
-  else if (a === 'canceledit') { editing = null; confirmDel = null; }
-  else if (a === 'bulk') { view.bulk = true; editing = null; }
-  else if (a === 'bulkcancel') { view.bulk = false; }
-  else if (a === 'askdel') { confirmDel = id; }
-  else if (a === 'delcard') {
-    editing = null; confirmDel = null;
-    try { const b = writeBatch(fs); b.delete(cardRef(id)); await b.commit(); } catch(e){ fail(e); return; }
-  }
-  else if (a === 'askdeldeck') { confirmDel = view.id; }
-  else if (a === 'nodel') { confirmDel = null; }
-  else if (a === 'renamedeck') { view.rename = !view.rename; }
-  else if (a === 'deldeck') {
-    const did = view.id; confirmDel = null; view = {name:'home'}; render();
-    try {
-      const refs = deckCards(did).map(c => cardRef(c.id)); refs.push(deckRef(did));
-      for (let i = 0; i < refs.length; i += 400) { const b = writeBatch(fs); refs.slice(i, i + 400).forEach(r => b.delete(r)); await b.commit(); }
-    } catch(e){ fail(e); }
-    return;
-  }
-  document.activeElement?.blur?.(); render._pending = false;
-  render();
+/* ---------- taps and keys ---------- */
+const act = {
+  signin: signIn, signout() { dlg.open && dlg.close(); history.replaceState(null, '', location.pathname); signOut(auth); }, settings, export: backup, import: () => $('#file').click(), close: () => dlg.close(),
+  home: () => go('#'), open: id => go('#deck/' + encodeURIComponent(id)), newdeck: () => deckForm(), deckopts: () => deckForm(here()), askdel: id => askDelete(deckOf(id)),
+  newcard: () => cardForm(null, here().id), bulk: () => bulkForm(here().id), edit: id => cardForm(cardOf(id)),
+  delcard(id) { const c = cardOf(id); dlg.close(); writeAll([[path('cards', id), null]]); if (session) { cards = cards.filter(x => x.id !== id); session.queue = session.queue.filter(x => x !== id); session.hist = []; face(); } toast('Card deleted.', () => writeAll([[path('cards', id), strip(c)]])); },
+  mode: (_, v) => { pref.set('mode', v); render(); },
+  study: id => begin(plan(id).cards, { deckId: id || null }),
+  more: id => { const from = session?.from; session = null; begin(plan(id, 10).cards, { deckId: id || null }); if (from !== undefined && session) session.from = from; },
+  five: () => begin(plan().cards.slice(0, 5)), stamps: () => go('#stamps'), match: id => game('match', id), sprint: id => game('sprint', id), dash: (_, v) => dash(+v),
+  mute(_, v, b) { pref.set('sound', sound() ? '0' : '1'); b.innerHTML = sound() ? I.on : I.off; b.setAttribute('aria-pressed', sound()); if (sound()) ding(1); }, pair: (_, v, b) => pair(b),
+  practice: id => begin(shuffle(inDeck(id).slice()), { deckId: id, practice: true }), tricky: id => begin(shuffle(tricky(id)), { deckId: id, practice: true }),
+  missed() { const s = session, l = [...s.missed].map(cardOf).filter(Boolean); begin(shuffle(l), { deckId: s.deckId, practice: true }); session.from = s.from; },
+  flip() { if (!$('.holder')?.dataset.moved && !String(getSelection()) && canFlip()) flip(); }, grade: (_, v) => grade(+v), undo, quit, editnow: () => session.queue.length && cardForm(cardOf(session.queue[0])),
+  pick(_, v) { const s = session; if (s.picked !== null) return; s.picked = +v; s.guess = s.opts[+v] === A(cardOf(s.queue[0])); s.guess ? ding(s.combo + 1) : thud(); controls(); $('[data-do=next]').focus({ preventScroll: true }); $('.opts .yes').scrollIntoView({ block: 'nearest' }); },
+  next: () => grade(session.guess ? 2 : 0)
+};
+const here = () => deckOf(decodeURIComponent(location.hash.slice(6)));
+document.addEventListener('click', e => { const t = e.target.closest('[data-do]'); if (t && !t.disabled) act[t.dataset.do](t.dataset.id, t.dataset.v, t); });
+app.addEventListener('input', e => { if (e.target.id === 'search') { query = e.target.value; render(); } });
+app.addEventListener('change', e => { if (e.target.id === 'filter') { filter = e.target.value; render(); } if (e.target.id === 'rev') pref.set('reverse', e.target.checked ? '1' : ''); });
+app.addEventListener('submit', e => { if (e.target.id !== 'typed') return; e.preventDefault(); const s = session, v = $('#answer').value.trim(), c = cardOf(s.queue[0]); s.typed = v; s.guess = v ? close(v, A(c)) : false;
+  const y = $('.yours'); y.hidden = false; y.innerHTML = v ? `<b style="color:var(--${s.guess ? 'easy' : 'again'})">${s.guess ? 'Matches' : 'Different'}</b> You wrote: ${esc(v)}` : 'You left this blank.'; document.activeElement.blur(); flip(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && dlg.open) { e.preventDefault(); return dlg.querySelector('form').requestSubmit(); }
+  const s = session; if (!s || dlg.open || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && e.key !== 'Escape' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Escape') return quit();
+  if (s.game) { if (s.game === 'sprint' && /^[1-3]$/.test(e.key)) dash(e.key - 1); return; }
+  if (e.key === 'u') return undo();
+  if (!s.queue.length) return;
+  if (e.key === ' ') { e.preventDefault(); document.activeElement.blur(); return s.kind === 'choice' ? s.picked !== null && act.next() : canFlip() && flip(); }
+  if (e.key === 'e') { e.preventDefault(); return act.editnow(); }
+  const n = +e.key - 1; if (!(n >= 0 && n < 4)) return;
+  if (s.kind === 'choice') { if (n < s.opts.length) act.pick(0, n); } else if (s.flipped) { if (!s.practice) grade(n); else if (n < 2) grade(n ? 2 : 0); }
 });
-
-app.addEventListener('submit', async ev => {
-  ev.preventDefault();
-  const f = ev.target; msg = ''; okMsg = '';
-  const settle = () => { document.activeElement?.blur?.(); render._pending = false; };
-  if (f.id === 'newDeck') {
-    const name = document.getElementById('deckName').value.trim(); if (!name) return;
-    document.getElementById('deckName').value = '';
-    try { await addDoc(decksCol(), {name, createdAt: now()}); } catch(e){ fail(e); }
-  } else if (f.id === 'renameForm') {
-    const name = document.getElementById('renameInput').value.trim(); if (!name) return;
-    view.rename = false; settle();
-    try { await updateDoc(deckRef(view.id), {name}); } catch(e){ fail(e); return; }
-    render();
-  } else if (f.id === 'cardForm') {
-    const front = document.getElementById('cardFront').value.trim(), back = document.getElementById('cardBack').value.trim();
-    if (!front || !back) { msg = 'Fill in both the front and the back.'; settle(); render(); return; }
-    const id = f.dataset.id;
-    try {
-      if (id) { editing = null; settle(); await updateDoc(cardRef(id), {front, back}); render(); }
-      else {
-        document.getElementById('cardFront').value = ''; document.getElementById('cardBack').value = '';
-        document.getElementById('cardFront').focus();
-        await addDoc(cardsCol(), {deckId: view.id, front, back, box: 0, due: 0, createdAt: now()});
-      }
-    } catch(e){ fail(e); }
-  } else if (f.id === 'bulkForm') {
-    const lines = document.getElementById('bulkText').value.split('\n').map(l => l.split('|'))
-      .filter(p => p.length >= 2 && p[0].trim() && p.slice(1).join('|').trim());
-    if (!lines.length) { msg = 'No cards found. Put a | between the front and the back on each line.'; settle(); render(); return; }
-    view.bulk = false; settle(); render();
-    try {
-      let t = now();
-      for (let i = 0; i < lines.length; i += 400) {
-        const b = writeBatch(fs);
-        lines.slice(i, i + 400).forEach(p => b.set(doc(cardsCol()), {deckId: view.id, front: p[0].trim(), back: p.slice(1).join('|').trim(), box: 0, due: 0, createdAt: t++}));
-        await b.commit();
-      }
-    } catch(e){ fail(e); }
-  }
-});
-
-document.addEventListener('keydown', ev => {
-  const tag = ev.target.tagName;
-  if (tag === 'TEXTAREA' && ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); ev.target.form?.requestSubmit(); return; }
-  if (view.name !== 'study' || tag === 'INPUT' || tag === 'TEXTAREA' || !session) return;
-  const hasCard = cards.find(x => x.id === session.queue[0]);
-  if (ev.key === ' ') { ev.preventDefault(); if (hasCard) { session.flipped = !session.flipped; render(); } }
-  else if (session.flipped && ['1','2','3'].includes(ev.key)) grade(+ev.key - 1);
-  else if (ev.key === 'Escape') { view = {name:'deck', id:session.deckId}; session = null; render(); }
-});
-
+// Counts depend on the clock, so refresh them when you come back to the page.
+document.addEventListener('visibilitychange', () => { if (!document.hidden && user && !session && !dlg.open) render(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>

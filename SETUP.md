@@ -49,5 +49,5 @@ If your phone still shows the old version, close the app fully and open it again
 
 ## Backups
 
-The **Back up cards** button at the bottom of the decks page downloads all your cards as a file.
-**Restore from backup** loads that file back in.
+**Settings > Download a backup** saves all your cards and progress as a file.
+**Import file** on the main page loads it back in. Cards you already have are left alone.
