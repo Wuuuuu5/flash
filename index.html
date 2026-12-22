@@ -67,7 +67,7 @@ code.block{display:block;white-space:pre-wrap}
 .hud{display:flex;align-items:flex-start;gap:12px;line-height:1.25} .hud .px{color:var(--pink);font-size:1.2rem;display:block} .hud b{font-size:1.06rem;display:block}
 .hud .lvl{background:none;padding:0;text-align:left;margin-right:auto;font-size:1rem;line-height:1.25} .hud .goalbar{width:112px;height:8px;margin-top:6px} .hud .st{text-align:right}
 /* main page */
-.cols{display:grid;gap:26px;grid-template-columns:minmax(0,1fr)} .col{display:contents} .cols section{display:grid;gap:12px;align-content:start;min-width:0} .o2{order:2}.o3{order:3}.o4{order:4}
+.cols{display:grid;gap:26px;grid-template-columns:minmax(0,1fr)} .col{display:contents} .cols section{display:grid;gap:12px;align-content:start;min-width:0} .o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}
 @media(min-width:900px){.cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:start} .col{display:grid;gap:28px;min-width:0}}
 .today{background:var(--card);border-radius:12px;box-shadow:var(--glow);padding:22px 20px}
 .today .hd{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px} .today .bd{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
@@ -81,6 +81,12 @@ code.block{display:block;white-space:pre-wrap}
 .deck{display:grid;gap:10px;width:100%;background:var(--card);padding:14px 16px;text-align:left;font-weight:400} .deck.can .nm{padding-right:84px} .deck .nm{display:grid;gap:2px;min-height:44px;align-content:center}
 .decks .play{position:absolute;right:14px;top:14px;min-width:72px;padding:8px 12px;background:var(--tab);color:var(--dark);font-weight:700;font-size:1.1rem;display:flex;gap:7px;align-items:center;justify-content:center} .play svg{width:14px;height:14px;fill:currentColor;stroke:none}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .tiles button{color:var(--dark);display:grid;gap:3px;justify-items:center;text-align:center;padding:12px 10px;background:var(--pink)} .tiles button + button{background:var(--cyan)} .tiles .px{font-size:1.5rem} .tiles span{font-size:.92rem;font-weight:500}
+/* checklist */
+.todo{list-style:none;margin:0;padding:0;background:var(--card);border-radius:8px;overflow:hidden} .todo li{display:flex;align-items:center;gap:8px;min-height:52px;padding:4px 8px 4px 0} .todo li + li{border-top:2px solid var(--desk)}
+.todo .t{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 4px 8px 14px;text-align:left;font-weight:400;font-size:1rem;line-height:1.35;overflow-wrap:anywhere;background:none} .todo button.t:active{transform:none!important}
+.todo .t > span:last-child{min-width:0} .todo small{display:inline-block;width:100%;font-size:.88rem;color:var(--soft)} .todo .num{color:var(--soft);padding-right:8px;white-space:nowrap}
+.box{flex:none;width:24px;height:24px;display:grid;place-items:center;box-shadow:inset 0 0 0 3px var(--edge)} .box svg{width:16px;height:16px;fill:var(--dark);stroke:none;display:none} .on .box{background:var(--lime);box-shadow:none} .on .box svg{display:block} .on .t > span:last-child{color:var(--soft);text-decoration:line-through}
+.addtodo{display:grid;gap:4px 10px;grid-template-columns:minmax(0,1fr) auto} .addtodo label{grid-column:1/-1;font-size:.95rem}
 /* one light for every day you study */
 .slip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;font-size:.88rem;text-align:center;color:var(--soft)}
 .slip span{height:36px;display:grid;place-items:center;border-radius:6px;background:var(--card)} .slip .d{height:22px;background:none}
@@ -204,7 +210,7 @@ const pref = { get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const svg = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const I = { back: svg('<path d="M15 5l-7 7 7 7"/>'), close: svg('<path d="M6 6l12 12M18 6L6 18"/>'), undo: svg('<path d="M9 7L4 12l5 5M4 12h10a6 6 0 010 12" transform="translate(0 -3)"/>'),
-  edit: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/>'), on: svg('<path d="M4 9.5v5h4l5 4v-13l-5 4zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/>'), off: svg('<path d="M4 9.5v5h4l5 4v-13l-5 4zM17 9.5l5 5M22 9.5l-5 5"/>'), play: svg('<path d="M5 3v18l15-9z"/>'), gear: svg('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>') };
+  edit: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/>'), on: svg('<path d="M4 9.5v5h4l5 4v-13l-5 4zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/>'), off: svg('<path d="M4 9.5v5h4l5 4v-13l-5 4zM17 9.5l5 5M22 9.5l-5 5"/>'), tick: svg('<path d="M19 3h4v4h-4zM15 7h4v4h-4zM11 11h4v4h-4zM7 15h4v4H7zM3 11h4v4H3z"/>'), play: svg('<path d="M5 3v18l15-9z"/>'), gear: svg('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>') };
 
 // Card text: `backticks` mark code; without any, things that look like code are styled automatically.
 const CODEISH = /https?:\/\/\S+|(?:[A-Za-z_]\w*\.)*[A-Za-z_]\w*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)|[A-Za-z]\w*_\w+|[A-Za-z]\w{2,}(?:\.[A-Za-z_]\w{2,})+/g;
@@ -295,6 +301,20 @@ const dueText = c => isNew(c) ? 'New' : isDue(c) ? 'Due now' : c.due - now() < 1
 
 const perDay = () => meta.settings?.newPerDay ?? 15;
 const dayOf = k => meta.activity?.days?.[k] || {};
+/* The checklist: a few jobs that tick themselves, then your own. Each day starts at 4 am, like the cards. */
+const ticked = t => t.done === dayKey();
+const todos = () => Object.entries(meta.todo?.items || {}).map(([id, t]) => ({ ...t, id })).filter(t => t.daily || !t.done || ticked(t)).sort((a, b) => a.at - b.at);
+const setTodo = items => save(setDoc(path('meta', 'todo'), { items }, { merge: true }));
+const jobs = () => { const n = answered(0); return [['Do one card', n > 0, '<button data-do="one">Start</button>'], [`Reach your goal of ${goal()} cards`, n >= goal(), `<span class="num">${n} of ${goal()}</span>`],
+  ...(inDeck().length >= 5 ? [['Play a game', dayOf(dayKey()).g > 0, '<button data-do="match" data-id="">Play</button>']] : [])]; };
+const allTicked = () => jobs().every(j => j[1]) && todos().every(ticked);
+let draft = '', draftDaily = false;
+function checklist() {
+  const own = todos(), auto = jobs(), n = auto.filter(j => j[1]).length + own.filter(ticked).length, box = (on, say) => `<span class="box" ${say ? `role="img" aria-label="${on ? 'Done' : 'Not done'}"` : 'aria-hidden="true"'}>${I.tick}</span>`;
+  return `<section class="o1"><div class="row"><h2 class="grow px">Checklist</h2><b class="num">${allTicked() ? 'All done' : `${n} of ${auto.length + own.length}`}</b></div>
+    <ul class="todo">${auto.map(([t, on, extra]) => `<li class="${on ? 'on' : ''}"><div class="t">${box(on, true)}<span>${t}</span></div>${on ? '' : extra}</li>`).join('')}${own.map(t => `<li class="${ticked(t) ? 'on' : ''}"><button class="t" role="checkbox" aria-checked="${ticked(t)}" data-do="tick" data-id="${esc(t.id)}">${box(ticked(t))}<span>${esc(t.t)}${t.daily ? '<small>Every day</small>' : ''}</span></button><button class="bare icon" data-do="untodo" data-id="${esc(t.id)}" aria-label="Remove ${esc(t.t)}">${I.close}</button></li>`).join('')}</ul>
+    <form class="addtodo" id="addtodo"><input type="text" id="todo" maxlength="120" placeholder="Add your own" aria-label="Add your own" value="${esc(draft)}" autocomplete="off" enterkeyhint="done"><button>Add</button><label class="check"><input type="checkbox" id="daily" ${draftDaily ? 'checked' : ''}>Repeat every day</label></form></section>`;
+}
 const newLeft = () => Math.max(0, perDay() - (dayOf(dayKey()).n || 0));
 const answered = ago => dayOf(dayKey(ago)).r || 0, goal = () => meta.settings?.goal ?? 20;
 function streak() { // one missed day a week is a rest day and does not break the run
@@ -361,9 +381,9 @@ function render() {
   if (location.hash === '#study') { if (session) return; history.replaceState(null, '', location.pathname); }
   if (!got.decks || !got.cards) return void (app.innerHTML = notice() + `<p class="soft">Opening your card box…</p><div class="ghost" style="height:380px"></div><div class="ghost" style="height:90px"></div><div class="ghost" style="height:90px"></div>` + (problem ? `<div><button data-do="signout">Sign out</button></div>` : ''));
   const id = location.hash.startsWith('#deck/') ? decodeURIComponent(location.hash.slice(6)) : null;
-  const a = document.activeElement, keep = a?.id === 'search' ? [a.selectionStart, a.selectionEnd] : null;
+  const a = document.activeElement, keep = ['search', 'todo'].includes(a?.id) ? [a.selectionStart, a.selectionEnd] : null, typing = a?.id;
   id && deckOf(id) ? deckPage(deckOf(id)) : location.hash === '#stamps' ? stampPage() : home();
-  if (keep && $('#search')) { $('#search').focus(); $('#search').setSelectionRange(...keep); }
+  if (keep && $('#' + typing)) { $('#' + typing).focus(); $('#' + typing).setSelectionRange(...keep); }
 }
 const notice = () => problem ? `<div class="notice" role="alert">${esc(problem)}</div>` : '';
 const modes = () => `<div class="seg" role="group" aria-label="How to study">${[['flip', 'Flip'], ['choice', 'Choices'], ['type', 'Type it']].map(([k, n]) => `<button data-do="mode" data-v="${k}" aria-pressed="${mode() === k}">${n}</button>`).join('')}</div>`;
@@ -393,7 +413,7 @@ function home() {
     return `<li style="--tab:${tabColour(d)}"><button class="deck ${can ? 'can' : ''}" data-do="open" data-id="${esc(d.id)}"><span class="nm"><h3>${esc(d.name)}</h3><span class="small soft num">${l.length ? `${plural(l.length, 'card')}, ${m.n.known} known${can ? '' : '. Up to date'}` : 'Empty'}</span></span>${m.bar}</button>${can ? `<button class="play num" data-do="study" data-id="${esc(d.id)}" aria-label="Study ${esc(d.name)}, ${plural(can, 'card')} today">${I.play}${can}</button>` : ''}</li>`; }).join('')}</ul>`
     : `<div class="blank"><h3>No decks yet</h3><p class="soft">Make a deck, then add cards one at a time or paste a whole list.</p><button class="main" data-do="newdeck">New deck</button></div>`}</section>`;
   const days = !cards.length ? '' : `<section class="o4"><h2 class="px">Days played</h2><div class="slip num" role="img" aria-label="Days studied in the last four weeks: ${Array.from({ length: 22 + wd }, (_, i) => answered(i)).filter(Boolean).length}">${[...'MTWTFSS'].map(x => `<span class="d">${x}</span>`).join('')}${slip}</div></section>`;
-  app.innerHTML = notice() + hud + `<div class="cols"${cards.length ? '' : ' style="grid-template-columns:minmax(0,1fr)"'}><div class="col">${hero}${games()}</div><div class="col">${list}${days}</div></div>`;
+  app.innerHTML = notice() + hud + `<div class="cols"${cards.length ? '' : ' style="grid-template-columns:minmax(0,1fr)"'}><div class="col">${hero}${games()}</div><div class="col">${cards.length ? checklist() : ''}${list}${days}</div></div>`;
 }
 function games(id) {
   const n = inDeck(id).length, k = id || 'all', b = meta.play?.best || {}; if (n < 5) return '';
@@ -566,7 +586,7 @@ function gameOver() {
   const s = session, m = s.game === 'match'; if (s.over) return; s.over = true;
   const score = m ? Math.round(matchTime() * 10) / 10 : s.points, full = !m || s.total === 10, old = meta.play?.best?.[s.game]?.[s.key], best = full && score > 0 && (old === undefined || (m ? score < old : score > old));
   if (best) save(setDoc(path('meta', 'play'), { best: { [s.game]: { [s.key]: score } } }, { merge: true }));
-  const goalHit = s.right + s.wrong ? tally({ r: s.right + s.wrong, c: s.right, n: 0 }) : false;
+  const goalHit = s.right + s.wrong ? tally({ r: s.right + s.wrong, c: s.right, n: 0, g: 1 }) : false;
   setTimeout(() => { if (session !== s) return; const w = award({ top: s.top, match: m && full ? score : Infinity, sprint: m ? 0 : score }), up = levelAt(allRight()) > s.lvl ? levelAt(allRight()) : 0;
     if (!goalHit && (best || up || w.length)) party(up ? `Level ${up}` : best ? 'New best' : '', up ? '' : best ? (m ? score + ' seconds' : score + ' points') : '');
     app.innerHTML = `<div class="bar" style="min-height:44px"></div><div class="done"><section><div class="perch">${dex('cheer', 'hop')}</div><div class="today"><div class="hd small soft"><span>${m ? 'Match' : 'Sprint'}</span><span>${esc(deckOf(s.id)?.name || 'All decks')}</span></div><div class="bd" style="grid-template-columns:minmax(0,1fr);gap:16px"><p class="big num">${m ? score + ' seconds' : plural(score, 'point')}</p>
@@ -641,7 +661,7 @@ function settings() {
   });
 }
 function backup() {
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'index-card-box', version: 2, exportedAt: new Date().toISOString(), decks, cards, activity: meta.activity?.days || {}, play: strip(meta.play || {}) }, null, 1)], { type: 'application/json' }));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'index-card-box', version: 2, exportedAt: new Date().toISOString(), decks, cards, activity: meta.activity?.days || {}, play: strip(meta.play || {}), todo: meta.todo?.items || {} }, null, 1)], { type: 'application/json' }));
   a.download = `flashcards-backup-${dayKey()}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('Backup downloaded.');
 }
 async function importFile(f) {
@@ -658,6 +678,8 @@ async function importFile(f) {
   const days = Object.fromEntries(Object.entries(data.activity || {}).filter(([k]) => /^\d{4}-\d\d-\d\d$/.test(k) && !dayOf(k).r));
   if (Object.keys(days).length) save(setDoc(path('meta', 'activity'), { days }, { merge: true }));
   if (data.play && typeof data.play === 'object' && !meta.play) save(setDoc(path('meta', 'play'), data.play));
+  const jobsIn = Object.entries(data.todo || {}).filter(([k, t]) => /^\w{1,40}$/.test(k) && typeof t?.t === 'string' && !meta.todo?.items?.[k]).map(([k, t]) => [k, { t: t.t.slice(0, 120), daily: !!t.daily, done: String(t.done || ''), at: +t.at || now() }]);
+  if (jobsIn.length) setTodo(Object.fromEntries(jobsIn));
   writeAll(ops); toast(`Imported ${plural(n, 'card')}.${kept ? ` ${kept} you already had were left alone.` : ''}`);
 }
 $('#file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) importFile(f); });
@@ -671,6 +693,9 @@ const act = {
   mode: (_, v) => { pref.set('mode', v); render(); },
   study: id => begin(plan(id).cards, { deckId: id || null }),
   more: id => { const from = session?.from; session = null; begin(plan(id, 10).cards, { deckId: id || null }); if (from !== undefined && session) session.from = from; },
+  one: () => { const l = plan().cards; l.length ? begin(l.slice(0, 1)) : begin(shuffle(inDeck().slice()).slice(0, 1), { practice: true }); },
+  tick: id => { const t = todos().find(x => x.id === id); if (!t) return; const on = !ticked(t); setTodo({ [id]: { done: on ? dayKey() : '' } }); if (on) { ding(1); if (allTicked()) party('All done', 'Every box is ticked'); } $(`[data-do=tick][data-id="${id}"]`)?.focus({ preventScroll: true }); },
+  untodo: id => { const { id: _, ...t } = todos().find(x => x.id === id); setTodo({ [id]: deleteField() }); toast('Removed from your checklist.', () => setTodo({ [id]: t })); },
   five: () => begin(plan().cards.slice(0, 5)), stamps: () => go('#stamps'), match: id => game('match', id), sprint: id => game('sprint', id), dash: (_, v) => dash(+v),
   mute(_, v, b) { pref.set('sound', sound() ? '0' : '1'); b.innerHTML = sound() ? I.on : I.off; b.setAttribute('aria-pressed', sound()); if (sound()) ding(1); }, pair: (_, v, b) => pair(b),
   practice: id => begin(shuffle(inDeck(id).slice()), { deckId: id, practice: true }), tricky: id => begin(shuffle(tricky(id)), { deckId: id, practice: true }),
@@ -681,8 +706,11 @@ const act = {
 };
 const here = () => deckOf(decodeURIComponent(location.hash.slice(6)));
 document.addEventListener('click', e => { const t = e.target.closest('[data-do]'); if (t && !t.disabled) act[t.dataset.do](t.dataset.id, t.dataset.v, t); });
-app.addEventListener('input', e => { if (e.target.id === 'search') { query = e.target.value; render(); } });
-app.addEventListener('change', e => { if (e.target.id === 'filter') { filter = e.target.value; render(); } if (e.target.id === 'rev') pref.set('reverse', e.target.checked ? '1' : ''); });
+app.addEventListener('submit', e => { if (e.target.id !== 'addtodo') return; e.preventDefault(); const t = draft.trim(); if (!t) return $('#todo').focus();
+  const old = Object.entries(meta.todo?.items || {}).filter(([, x]) => !x.daily && x.done && !ticked(x)).map(([k]) => [k, deleteField()]); // one-time jobs finished on an earlier day
+  draft = ''; setTodo({ ...Object.fromEntries(old), ['t' + now().toString(36) + Math.random().toString(36).slice(2, 6)]: { t, daily: draftDaily, done: '', at: now() } }); draftDaily = false; render(); $('#todo').focus(); });
+app.addEventListener('input', e => { if (e.target.id === 'todo') draft = e.target.value; if (e.target.id === 'search') { query = e.target.value; render(); } });
+app.addEventListener('change', e => { if (e.target.id === 'daily') draftDaily = e.target.checked; if (e.target.id === 'filter') { filter = e.target.value; render(); } if (e.target.id === 'rev') pref.set('reverse', e.target.checked ? '1' : ''); });
 app.addEventListener('submit', e => { if (e.target.id !== 'typed') return; e.preventDefault(); const s = session, v = $('#answer').value.trim(), c = cardOf(s.queue[0]); s.typed = v; s.guess = v ? close(v, A(c)) : false;
   const y = $('.yours'); y.hidden = false; y.innerHTML = v ? `<b style="color:var(--${s.guess ? 'good' : 'again'})">${s.guess ? 'Matches' : 'Different'}</b> You wrote: ${esc(v)}` : 'You left this blank.'; document.activeElement.blur(); flip(); });
 document.addEventListener('keydown', e => {
