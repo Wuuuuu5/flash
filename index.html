@@ -80,13 +80,20 @@ code.block{display:block;white-space:pre-wrap}
 .decks li{min-width:0;position:relative}
 .deck{display:grid;gap:10px;width:100%;background:var(--card);padding:14px 16px;text-align:left;font-weight:400} .deck.can .nm{padding-right:84px} .deck .nm{display:grid;gap:2px;min-height:44px;align-content:center}
 .decks .play{position:absolute;right:14px;top:14px;min-width:72px;padding:8px 12px;background:var(--tab);color:var(--dark);font-weight:700;font-size:1.1rem;display:flex;gap:7px;align-items:center;justify-content:center} .play svg{width:14px;height:14px;fill:currentColor;stroke:none}
-.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .tiles button{color:var(--dark);display:grid;gap:3px;justify-items:center;text-align:center;padding:12px 10px;background:var(--pink)} .tiles button + button{background:var(--cyan)} .tiles .px{font-size:1.5rem} .tiles span{font-size:.92rem;font-weight:500}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .tiles button{color:var(--dark);display:grid;gap:3px;justify-items:center;text-align:center;padding:12px 10px;background:var(--pink)} .tiles .sp{background:var(--cyan)} .tiles .px{font-size:1.5rem} .tiles span{font-size:.92rem;font-weight:500}
 /* checklist */
 .todo{list-style:none;margin:0;padding:0;background:var(--card);border-radius:8px;overflow:hidden} .todo li{display:flex;align-items:center;gap:8px;min-height:52px;padding:4px 8px 4px 0} .todo li + li{border-top:2px solid var(--desk)}
 .todo .t{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 4px 8px 14px;text-align:left;font-weight:400;font-size:1rem;line-height:1.35;overflow-wrap:anywhere;background:none} .todo button.t:active{transform:none!important}
 .todo .t > span:last-child{min-width:0} .todo small{display:inline-block;width:100%;font-size:.88rem;color:var(--soft)} .todo .num{color:var(--soft);padding-right:8px;white-space:nowrap}
 .box{flex:none;width:24px;height:24px;display:grid;place-items:center;box-shadow:inset 0 0 0 3px var(--edge)} .box svg{width:16px;height:16px;fill:var(--dark);stroke:none;display:none} .on .box{background:var(--lime);box-shadow:none} .on .box svg{display:block} .on .t > span:last-child{color:var(--soft);text-decoration:line-through}
 .addtodo{display:grid;gap:4px 10px;grid-template-columns:minmax(0,1fr) auto} .addtodo label{grid-column:1/-1;font-size:.95rem}
+/* boss fight */
+.tiles .foe-tile{grid-column:1/-1;background:var(--raise)!important;color:var(--ink);grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;align-items:center;gap:0 16px;padding:12px 16px} .foe-tile .boss{grid-row:1/4;width:84px;height:74px} .foe-tile .px{color:var(--foe)}
+.boss{stroke:none;display:block;width:120px;height:105px;overflow:visible;flex:none} .foe{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;position:relative} .foe > div{display:grid;gap:6px;min-width:0} .foe .px{font-size:1.6rem;line-height:1.1;color:var(--foe)} .foe .goalbar i{background:var(--foe);transition:width .3s steps(5)}
+.arena{display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;min-height:0;height:100%} .duel{position:relative;margin-top:62px;min-height:0;display:grid} .duel .ask{flex-direction:column;max-height:none} .duel .tag{color:var(--gold);font-size:1rem;font-weight:500}
+.dmg{position:absolute;right:34px;top:20px;font-weight:700;font-size:2.2rem;color:var(--ink);text-shadow:0 0 6px var(--dark),0 3px 0 var(--dark);pointer-events:none;opacity:0}
+.hearts{display:flex;gap:6px} .hearts svg{width:26px;height:24px;fill:var(--pink);stroke:none} .hearts .gone{fill:var(--off)}
+@media(max-height:740px){.duel{margin-top:0} .duel .above{display:none} .foe .boss{width:88px;height:77px} .duel .ask{padding:16px 18px;font-size:1.3rem}}
 /* one light for every day you study */
 .slip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;font-size:.88rem;text-align:center;color:var(--soft)}
 .slip span{height:36px;display:grid;place-items:center;border-radius:6px;background:var(--card)} .slip .d{height:22px;background:none}
@@ -161,6 +168,7 @@ body.kb dialog[open]{margin-bottom:var(--kb,0px);max-height:calc(var(--vh) - 10p
   body.studying #app{max-width:none;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px 14px} .bar,.pairs,body.studying .done{grid-column:1/-1}
   .prog{order:0;flex:1 1 80px;margin:0 8px} .bar:has(.prog) .num.grow{flex:none} .above,.pairs + .hint,.controls .hint{display:none} .pile.duo{height:100%;margin-top:0} .pairs{gap:6px}
   .controls{min-height:0;align-content:center;overflow:auto;grid-template-rows:auto} .controls:has(.opts){align-content:stretch;grid-template-rows:minmax(0,1fr) auto} .opts{max-height:none} .grades{grid-template-columns:repeat(2,minmax(0,1fr))} .ask{max-height:none}
+  .arena,.duel{gap:6px} .foe .boss{width:64px;height:56px} .foe > div{gap:2px} .foe .px{font-size:1.25rem}
   .cols .hero{gap:8px;padding-top:12px} .hero .dex{width:64px;height:52px} .hero h1{font-size:2.3rem} #app:has(.cols){gap:12px}
   .face .hd{padding:10px 18px 2px;font-size:.94rem} .face .tx{padding:4px 18px 12px} .face .tx.brief{font-size:1.6rem} .face .tx:not(.brief,.long){font-size:1.25rem}
 }
@@ -330,7 +338,8 @@ const STAMPS = [ // id, big text, small text, what to do, test(extra facts about
   ['run', '15', 'in a row', 'Get 15 right in a row', x => x.top >= 15], ['clean', '100%', 'right', 'Finish 10 or more cards with none missed', x => x.clean],
   ['r100', '100', 'right', 'Get 100 answers right', () => allRight() >= 100], ['r500', '500', 'right', 'Get 500 answers right', () => allRight() >= 500], ['r2000', '2000', 'right', 'Get 2000 answers right', () => allRight() >= 2000],
   ['k10', '10', 'known', 'Get 10 cards to Known', () => cards.filter(c => level(c) === 'known').length >= 10], ['k100', '100', 'known', 'Get 100 cards to Known', () => cards.filter(c => level(c) === 'known').length >= 100],
-  ['match', '40s', 'match', 'Match 10 pairs in under 40 seconds', x => x.match < 40], ['sprint', '200', 'points', 'Score 200 in a Sprint', x => x.sprint >= 200]];
+  ['match', '40s', 'match', 'Match 10 pairs in under 40 seconds', x => x.match < 40], ['sprint', '200', 'points', 'Score 200 in a Sprint', x => x.sprint >= 200],
+  ['boss', 'KO', 'boss', 'Beat your first boss', x => x.boss >= 1], ['boss6', 'KO', 'all six', 'Beat all six bosses of a deck', x => x.boss >= 6]];
 const has = id => meta.play?.awards?.[id];
 function award(x = {}) { const got = STAMPS.filter(([id, , , , ok]) => !has(id) && ok(x)); if (got.length) save(setDoc(path('meta', 'play'), { awards: Object.fromEntries(got.map(g => [g[0], now()])) }, { merge: true })); return got; }
 const stamp = ([id, big, small, how], on) => `<li class="${on ? '' : 'off'}"><div class="ink" aria-hidden="true">${big}<small>${small}</small></div><span>${how}</span>${on ? '' : '<span class="small">Not yet</span>'}</li>`;
@@ -417,8 +426,8 @@ function home() {
 }
 function games(id) {
   const n = inDeck(id).length, k = id || 'all', b = meta.play?.best || {}; if (n < 5) return '';
-  return `<section class="o3" style="display:grid;gap:12px"><h2 class="px">Games</h2><div class="tiles"><button data-do="match" data-id="${esc(id || '')}"><b class="px">Match</b><span>Pair them up, fast</span><span class="num">${b.match?.[k] ? `Best ${b.match[k]}s` : 'No best yet'}</span></button>
-    <button data-do="sprint" data-id="${esc(id || '')}"><b class="px">Sprint</b><span>60 second dash</span><span class="num">${b.sprint?.[k] ? `Best ${b.sprint[k]}` : 'No best yet'}</span></button></div></section>`;
+  return `<section class="o3" style="display:grid;gap:12px"><h2 class="px">Games</h2><div class="tiles">${bossTile(id, k)}<button data-do="match" data-id="${esc(id || '')}"><b class="px">Match</b><span>Pair them up, fast</span><span class="num">${b.match?.[k] ? `Best ${b.match[k]}s` : 'No best yet'}</span></button>
+    <button class="sp" data-do="sprint" data-id="${esc(id || '')}"><b class="px">Sprint</b><span>60 second dash</span><span class="num">${b.sprint?.[k] ? `Best ${b.sprint[k]}` : 'No best yet'}</span></button></div></section>`;
 }
 function stampPage() {
   const c = allRight(), l = levelAt(c), n = STAMPS.filter(x => has(x[0])).length;
@@ -545,7 +554,7 @@ function pool(id, max) { // cards short enough to read at speed, ones you have a
 function game(kind, id) {
   const from = session ? session.from : location.hash;
   session = { game: kind, id: id || '', key: id || 'all', from, rev: false, queue: [], hist: [], combo: 0, top: 0, right: 0, wrong: 0, lvl: levelAt(allRight()) };
-  location.hash = '#study'; document.body.classList.add('studying'); kind === 'match' ? matchStart() : sprintStart();
+  location.hash = '#study'; document.body.classList.add('studying'); ({ match: matchStart, sprint: sprintStart, boss: bossStart })[kind]();
 }
 const gameBar = mid => `<div class="bar"><button class="bare icon" data-do="quit" aria-label="Stop playing">${I.close}</button>${mid}<button class="bare icon" data-do="mute" aria-label="Sound" aria-pressed="${sound()}">${sound() ? I.on : I.off}</button></div>`;
 function matchStart() {
@@ -592,6 +601,63 @@ function gameOver() {
     app.innerHTML = `<div class="bar" style="min-height:44px"></div><div class="done"><section><div class="perch">${dex('cheer', 'hop')}</div><div class="today"><div class="hd small soft"><span>${m ? 'Match' : 'Sprint'}</span><span>${esc(deckOf(s.id)?.name || 'All decks')}</span></div><div class="bd" style="grid-template-columns:minmax(0,1fr);gap:16px"><p class="big num">${m ? score + ' seconds' : plural(score, 'point')}</p>
       <p class="soft num">${best ? (old === undefined ? 'Your first score to beat.' : `Beat your old best of ${old}${m ? 's' : ''}.`) : !full ? 'Best times need 10 different cards.' : old === undefined ? '' : `Your best is ${old}${m ? 's' : ''}.`} ${m ? (s.wrong ? `${plural(s.wrong, 'wrong pair')}.` : 'No wrong pairs.') : `${s.right} right, ${s.wrong} wrong.`}</p></div></div></section>
       <div class="row"><button class="main px" data-do="${s.game}" data-id="${esc(s.id)}">Play again</button><button data-do="quit">Done</button></div>${won(w)}</div>`; }, 350);
+}
+/* Boss Fight: every deck has six bosses, each with more health than the last; after that they come back tougher.
+   Drawn as the left half of a 16-wide sprite: # body, o white, x dark, a accent. */
+const BOSSES = [
+  ['The Blank', '#d3a6ff', '......../.....###/...#####/..######/..##oo##/..##ox##/.#######/.#####xx/.#####xx/.#######/.#######/.##.##.#/.#..#..#/........'],
+  ['Old Grump', '#ff8a80', '.a....../.aa...../.aaa####/..######/.#######/.#xx####/.##xxx##/.##oox##/.##oox##/.#######/.###xxxx/.##xx###/..######/..##..##'],
+  ['Lag Lord', '#5fe8c4', '....a..a/....aa.a/....aaaa/...#####/..######/.#######/.##oo###/.##ox###/.#######/####xxxx/########/########/########/.##.##.#'],
+  ['Count Cram', '#ff7db8', '....#.../....##../#...####/##..####/###.#oo#/#####ox#/########/########/.####xxx/.#.##oxx/....#xxx/....####/.....###/.....##.'],
+  ['Professor Doom', '#f3f0ff', '...#####/..######/.#######/.#######/.#xxxx##/.#xaax##/.#xaax##/.#xxxx#x/.######x/..######/...#####/...#x#x#/...#x#x#/....####'],
+  ['Final Exam', '#ffc24d', '#..#..##/##.##.##/########/########/#oooo###/#ooxx###/#ooxx###/########/#xxxxxxx/#oxoxoxo/#xxxxxxx/#xoxoxox/########/.##..##.']];
+const bossOf = l => { const [name, colour, art] = BOSSES[(l - 1) % BOSSES.length]; return { name, colour, art, hp: Math.min(240, 80 + 20 * (l - 1)) }; };
+function bossArt(b) {
+  const d = {}; b.art.split('/').forEach((half, y) => { const row = half + [...half].reverse().join(''); for (const m of row.matchAll(/([#oxa])\1*/g)) (d[m[1]] ||= []).push(`M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`); });
+  return `<svg class="boss" viewBox="0 0 16 14" shape-rendering="crispEdges" aria-hidden="true">${[['#', b.colour], ['o', '#fff'], ['x', '#120e26'], ['a', '#c8ff4d']].map(([k, f]) => d[k] ? `<path fill="${f}" d="${d[k].join('')}"/>` : '').join('')}</svg>`;
+}
+const bossLevel = key => (meta.play?.best?.boss?.[key] || 0) + 1;
+const bossTile = (id, key) => { const l = bossLevel(key), b = bossOf(l); return `<button class="foe-tile" style="--foe:${b.colour}" data-do="boss" data-id="${esc(id || '')}">${bossArt(b)}<b class="px">Boss Fight</b><span>${b.name} is waiting</span><span class="num soft">Level ${l}, ${b.hp} health</span></button>`; };
+function bossStart() {
+  const s = session; s.level = bossLevel(s.key); s.foe = bossOf(s.level); s.hp = s.foe.hp; s.hearts = 3; s.cards = pool(s.id, 190); s.i = 0; s.missed = new Set(); s.hard = new Set(tricky(s.id || null).map(c => c.id)); bossRound();
+}
+const hearts = n => [0, 1, 2].map(i => `<svg class="${i < n ? '' : 'gone'}" viewBox="0 0 13 12" shape-rendering="crispEdges"><path d="M1 1h4v1h1v1h1V2h1V1h4v1h1v4h-1v1h-1v1h-1v1H9v1H8v1H7v1H6v-1H5v-1H4V9H3V8H2V7H1V6H0V2h1z"/></svg>`).join('');
+function bossRound() {
+  const s = session; if (s.i >= s.cards.length) { shuffle(s.cards); s.i = 0; }
+  const c = s.now = s.cards[s.i++], o = choices(c), b = s.foe; if (!o) { quit(); return toast('Boss Fight needs at least 3 different answers.'); }
+  s.opts = shuffle([A(c), ...o.filter(x => x !== A(c)).slice(0, 2)]); s.lock = false;
+  app.innerHTML = gameBar(`<span class="hearts grow" role="img" aria-label="${plural(s.hearts, 'heart')} left">${hearts(s.hearts)}</span>`) + `<div class="arena" style="--foe:${b.colour}">
+    <div class="foe"><div><b class="px">${b.name}</b><div class="goalbar" role="progressbar" aria-label="Boss health" aria-valuemin="0" aria-valuemax="${b.hp}" aria-valuenow="${s.hp}"><i style="width:${s.hp / b.hp * 100}%"></i></div><span class="soft small num" id="hp">${s.hp} of ${b.hp} health</span></div>${bossArt(b)}<b class="dmg num" aria-hidden="true"></b></div>
+    <div class="duel"><div class="above"><span class="combo num ${s.combo >= 5 ? 'hot' : ''} pop">${s.combo >= 3 ? s.combo + ' in a row' : ''}</span>${dex(s.combo >= 5 ? 'cheer' : 'happy')}</div><div class="ask">${s.hard.has(c.id) ? '<span class="tag">Hard card, double damage</span>' : ''}<div>${text(c.front)}</div></div></div></div>
+    <div class="controls"><div class="opts">${s.opts.map((x, i) => `<button data-do="strike" data-v="${i}">${text(x)}</button>`).join('')}</div></div>`;
+}
+function strike(i) {
+  const s = session; if (s.lock || s.over || !s.opts[i]) return; s.lock = true;
+  const c = s.now, ok = s.opts[i] === A(c), b = document.querySelectorAll('[data-do=strike]'), move = (q, k, ms) => calm || $(q)?.animate(k, { duration: ms, easing: 'steps(6)' });
+  b[s.opts.indexOf(A(c))].classList.add('yes');
+  if (ok) {
+    s.combo++; s.right++; s.top = Math.max(s.top, s.combo); const hit = (s.hard.has(c.id) ? 20 : 10) + (s.combo >= 3 ? 5 : 0); s.hp = Math.max(0, s.hp - hit);
+    ding(s.combo); play([[130, .02, .1], [82, .08, .14]]); $('.foe .goalbar i').style.width = s.hp / s.foe.hp * 100 + '%'; $('.foe .goalbar').setAttribute('aria-valuenow', s.hp); $('#hp').textContent = `${s.hp} of ${s.foe.hp} health`;
+    const d = $('.dmg'); d.textContent = '−' + hit; calm ? d.style.opacity = 1 : d.animate([{ opacity: 1, transform: 'translateY(10px) scale(.7)' }, { opacity: 1, transform: 'translateY(-8px) scale(1.15)', offset: .4 }, { opacity: 0, transform: 'translateY(-26px)' }], { duration: 620 });
+    move('.duel .dex', [{ transform: 'none' }, { transform: 'translateY(-26px)' }, { transform: 'none' }], 260); move('.foe .boss', s.hp ? [{ transform: 'none' }, { transform: 'translateX(10px)', filter: 'brightness(2.4)' }, { transform: 'translateX(-6px)' }, { transform: 'none' }] : [{ transform: 'none', filter: 'brightness(2.4)' }, { transform: 'translateY(46px) scaleY(.2)', opacity: 0 }], s.hp ? 320 : 620);
+    if (!s.hp) { calm || ($('.foe .boss').style.opacity = 0); return bossOver(true); }
+  } else {
+    s.combo = 0; s.wrong++; s.hearts--; s.missed.add(c.id); s.hard.add(c.id); s.cards.splice(Math.min(s.cards.length, s.i + 2), 0, c); b[i].classList.add('no'); thud();
+    const h = $('.hearts'); h.innerHTML = hearts(s.hearts); h.setAttribute('aria-label', `${plural(s.hearts, 'heart')} left`);
+    move('.foe .boss', [{ transform: 'none' }, { transform: 'translate(-26px,16px) scale(1.18)' }, { transform: 'none' }], 340); move('.duel', [{ transform: 'none' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'none' }], 340);
+    if (!s.hearts) return bossOver(false);
+  }
+  setTimeout(() => { if (session === s && !s.over) bossRound(); }, ok ? 650 : 1900);
+}
+function bossOver(win) {
+  const s = session, b = s.foe; s.over = true; if (win) save(setDoc(path('meta', 'play'), { best: { boss: { [s.key]: s.level } } }, { merge: true }));
+  const goalHit = tally({ r: s.right + s.wrong, c: s.right, n: 0, g: 1 }); if (!win) play([[392, .1, .18], [330, .26, .18], [262, .42, .4]]);
+  setTimeout(() => { if (session !== s) return; const w = award({ top: s.top, boss: win ? s.level : 0 }), up = levelAt(allRight()) > s.lvl ? levelAt(allRight()) : 0, next = bossOf(s.level + 1), miss = [...s.missed].map(cardOf).filter(Boolean);
+    if (win && !goalHit) party(up ? `Level ${up}` : 'Knockout', up ? 'Boss beaten too' : `${b.name} is beaten`);
+    app.innerHTML = `<div class="bar" style="min-height:44px"></div><div class="done"><section><div class="perch">${dex(win ? 'cheer' : 'oops', win ? 'hop' : 'sag')}</div><div class="today"><div class="hd small soft"><span class="num">Boss Fight, level ${s.level}</span><span>${esc(deckOf(s.id)?.name || 'All decks')}</span></div><div class="bd"><h1>${win ? `You beat ${b.name}` : `${b.name} won this time`}</h1>
+      <p class="soft num">${win ? (s.wrong ? `${plural(s.hearts, 'heart')} left.` : 'You didn’t lose a single heart.') : `It had ${s.hp} of ${b.hp} health left.`} ${s.right} right, ${s.wrong} wrong.</p>${win ? `<p class="num">Next up: ${next.name}, with ${next.hp} health.</p>` : ''}</div></div></section>
+      <div class="row"><button class="main px" data-do="boss" data-id="${esc(s.id)}">${win ? 'Next boss' : 'Try again'}</button><button data-do="quit">Done</button></div>${won(w)}
+      ${miss.length ? `<div style="display:grid;gap:10px"><h3>Worth another look</h3><ul class="list">${miss.map(c => `<li><div class="item" style="cursor:auto"><span class="q">${text(c.front)}</span><span>${text(c.back)}</span></div></li>`).join('')}</ul></div>` : ''}</div>`; }, win ? 800 : 1900);
 }
 function swipe(el) {
   let x0 = null, y0, dx = 0, id;
@@ -696,7 +762,7 @@ const act = {
   one: () => { const l = plan().cards; l.length ? begin(l.slice(0, 1)) : begin(shuffle(inDeck().slice()).slice(0, 1), { practice: true }); },
   tick: id => { const t = todos().find(x => x.id === id); if (!t) return; const on = !ticked(t); setTodo({ [id]: { done: on ? dayKey() : '' } }); if (on) { ding(1); if (allTicked()) party('All done', 'Every box is ticked'); } $(`[data-do=tick][data-id="${id}"]`)?.focus({ preventScroll: true }); },
   untodo: id => { const { id: _, ...t } = todos().find(x => x.id === id); setTodo({ [id]: deleteField() }); toast('Removed from your checklist.', () => setTodo({ [id]: t })); },
-  five: () => begin(plan().cards.slice(0, 5)), stamps: () => go('#stamps'), match: id => game('match', id), sprint: id => game('sprint', id), dash: (_, v) => dash(+v),
+  five: () => begin(plan().cards.slice(0, 5)), stamps: () => go('#stamps'), match: id => game('match', id), sprint: id => game('sprint', id), boss: id => game('boss', id), strike: (_, v) => strike(+v), dash: (_, v) => dash(+v),
   mute(_, v, b) { pref.set('sound', sound() ? '0' : '1'); b.innerHTML = sound() ? I.on : I.off; b.setAttribute('aria-pressed', sound()); if (sound()) ding(1); }, pair: (_, v, b) => pair(b),
   practice: id => begin(shuffle(inDeck(id).slice()), { deckId: id, practice: true }), tricky: id => begin(shuffle(tricky(id)), { deckId: id, practice: true }),
   missed() { const s = session, l = [...s.missed].map(cardOf).filter(Boolean); begin(shuffle(l), { deckId: s.deckId, practice: true }); session.from = s.from; },
@@ -717,7 +783,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && dlg.open) { e.preventDefault(); return dlg.querySelector('form').requestSubmit(); }
   const s = session; if (!s || dlg.open || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && e.key !== 'Escape' || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'Escape') return quit();
-  if (s.game) { if (s.game === 'sprint') { const i = '123abc'.indexOf(e.key.toLowerCase()); if (i >= 0) dash(i % 3); } return; }
+  if (s.game) { if (s.game !== 'match') { const i = '123abc'.indexOf(e.key.toLowerCase()); if (i >= 0) (s.game === 'boss' ? strike : dash)(i % 3); } return; }
   if (e.key === 'u') return undo();
   if (!s.queue.length) return;
   if (e.key === ' ') { e.preventDefault(); document.activeElement.blur(); return s.kind === 'choice' ? s.picked !== null && act.next() : canFlip() && flip(); }
